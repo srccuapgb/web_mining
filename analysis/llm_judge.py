@@ -1,4 +1,4 @@
-"""LLM judge for article pairs (Phase B, eval agent; decision D4).
+"""LLM judge for article pairs (Phase B, decision D4).
 
 Three subcommands:
 
@@ -9,7 +9,7 @@ Three subcommands:
           pair_id column (or src_url,dst_url). 'XX' in --out is replaced by 01, 02, ...
           Record: {"pair_id": 17, "prompt": "..."}  (prompt = instructions + few-shot + both articles)
           --shared-instructions writes the instructions once to <out>.instructions.txt and keeps only
-          the two articles in each record (smaller batches for subagents).
+          the two articles in each record (smaller batches for LLM annotators).
 
   import  Parse answers into llm_labels (label vocabulary validated, invalid lines reported).
             python analysis/llm_judge.py import --in 'data/llm/answers_*.jsonl' --model agent:llm-1

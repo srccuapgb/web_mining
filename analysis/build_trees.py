@@ -173,7 +173,7 @@ def load_labels(db, annotators):
     if not table_exists(db, "story_origin"):
         return {}
     so = pd.read_sql("SELECT story_id, annotator, origin FROM story_origin WHERE origin IS NOT NULL", db)
-    if so.empty:                     # lead fix: empty table broke the boolean mask below
+    if so.empty:                     # empty table broke the boolean mask below
         return {}
     so = so[so.annotator.map(lambda a: annotator_match(a, annotators)).astype(bool)]
     out = {}

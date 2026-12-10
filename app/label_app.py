@@ -1,4 +1,4 @@
-"""Blind labelling app for article pairs and story origins (Phase B, eval agent).
+"""Blind labelling app for article pairs and story origins (Phase B).
 
     NEWS_DB=data/news_v2.db .venv/bin/streamlit run app/label_app.py
     (gold lists: data/gold/pairs_gold.csv and data/gold/stories_gold.csv from analysis/sample_gold.py;

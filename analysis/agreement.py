@@ -1,4 +1,4 @@
-"""Inter-annotator agreement, adjudication and score evaluation (Phase B, eval agent).
+"""Inter-annotator agreement, adjudication and score evaluation (Phase B).
 
 Usage:
     python analysis/agreement.py report      [--include-agents] [--gold data/gold/pairs_gold.csv]
@@ -10,7 +10,7 @@ Annotator tiers (used by adjudication; higher wins):
     3  human:adj*          adjudicator, final say
     2  human:<name>        blind human labels (app/label_app.py)
     1  human:legacy        old labels, not blind (annotators saw overlap5)
-    0  agent:<name> / *    provisional LLM / subagent labels
+    0  agent:<name> / *    provisional LLM labels
 Within the top tier present for a pair: majority vote; a tie is flagged and resolved
 towards the less "derived" label (verbatim > near > rewrite > same_event > unrelated),
 following the guideline rule "when unsure between rewrite and same_event choose same_event".

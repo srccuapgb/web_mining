@@ -1,4 +1,4 @@
-"""Text utilities for Vietnamese news text (Phase B, text agent).
+"""Text utilities for Vietnamese news text (Phase B).
 
 Everything here is pure Python / numpy and works on single strings, so it can be reused by
 clean_dedup.py, extract_credits.py, pair_features.py and make_pairs_v2.py.

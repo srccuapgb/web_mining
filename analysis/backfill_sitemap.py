@@ -1,4 +1,4 @@
-"""Polite backfill crawler for the Phase B dataset (owner: data agent).
+"""Polite backfill crawler for the Phase B dataset.
 
 Discovers article URLs of the study period from sitemaps (or VnExpress day listings), then
 downloads and extracts each article. Settings live in config/outlets.yaml; schema in

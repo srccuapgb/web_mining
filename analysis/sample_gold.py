@@ -1,4 +1,4 @@
-"""Stratified gold samples for blind human annotation (Phase B, eval agent).
+"""Stratified gold samples for blind human annotation (Phase B).
 
     python analysis/sample_gold.py                       # 300 pairs (100 double-annotated) + 80 stories
     python analysis/sample_gold.py --n 300 --n-overlap 100 --n-stories 80 --slots 4 --seed 20261210

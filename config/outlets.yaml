@@ -1,4 +1,4 @@
-# Outlets and crawl settings for Phase B (owner: data agent).
+# Outlets and crawl settings for Phase B.
 # Read by analysis/backfill_sitemap.py and analysis/import_legacy.py; the `outlets` list is
 # also written to the `outlets` table of data/news_v2.db (see docs/DATA_CONTRACT.md).
 #

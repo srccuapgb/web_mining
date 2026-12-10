@@ -1,4 +1,4 @@
-# Source-credit alias dictionary (owner: text agent). Used by analysis/extract_credits.py.
+# Source-credit alias dictionary. Used by analysis/extract_credits.py.
 #
 # Each entry: id -> {kind, name, aliases, aliases_cs}
 #   kind:       outlet   = one of the 9 crawled outlets (config/outlets.yaml ids)
