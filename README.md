@@ -23,7 +23,7 @@ with the simple "who published first" baseline, including when publish times are
 | 3 | Annotation and edge model — [doc](docs/steps/03_annotation_edge_model.md) | Done with provisional labels; blind human gold pending |
 | 4 | Propagation trees, link analysis, cascades, noise experiment — [doc](docs/steps/04_graph_analysis.md) | Done; validated on synthetic data |
 | 5 | Dashboard and end-to-end pipeline — [doc](docs/steps/05_dashboard_pipeline.md) | Done |
-| 6 | Results and report | In progress |
+| 6 | Results — [RESULTS.md](docs/RESULTS.md), [decisions](docs/DECISIONS.md), [progress log](docs/PROGRESS.md) | Preliminary; final rerun after crawl + human gold labels |
 
 ## Phase A (progress report, 23 Nov 2026)
 
@@ -37,5 +37,5 @@ extraction, per-story propagation trees and a proper evaluation.
 
 - The crawler respects `robots.txt`, rate-limits requests and identifies itself as a non-commercial research crawler.
 - Article texts belong to their publishers. **`data/` and `*.db` are in `.gitignore` and are not published.**
-  Only code, labels (as URL pairs) and derived statistics are shared.
+  Only code, labels as URLs ([labels/](labels/)) and derived statistics are shared.
 - Results describe text propagation statistically; they must not be read as plagiarism accusations against any outlet.

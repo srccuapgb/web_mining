@@ -1,0 +1,95 @@
+# Decisions log (Phase B)
+
+Design decisions of Phase B, with date and rationale. Later decisions refine earlier ones (e.g. D9 → D10).
+
+## D1. Scope of data (2026-12-10)
+- Outlets (9): tuoitre, thanhnien, dantri, vietnamnet, znews, vtv, vov, vietnamplus (TTXVN's outlet, acts as wire source),
+  vnexpress (sitemaps redirect automated clients to the homepage, so it is collected from category listing pages).
+- Left out: kenh14, 24h (entertainment-heavy; can be added later as a "tabloid" group), nld (its sitemap now lives
+  under tuoitre.vn/nld and is stale since 2026-06-30, so it seems merged into Tuoi Tre), sggp (monthly sitemap capped at ~4,000).
+- Period: 2026-11-09 to 2026-12-07 (4 weeks). It contains the old snapshot (21-22 Nov), so old human labels can be reused.
+- All sections are kept; `section` is stored and filtering happens at analysis time. Video/media/podcast URLs are skipped.
+- Publish time comes from the article page meta tags (`article:published_time`, `datePublished`, `PublishDate`).
+  Sitemap `lastmod` is stored but never used as publish time (it is sometimes a later update time).
+
+## D2. Politeness
+- robots.txt is checked; one worker per domain; at least 1.5 s between requests to the same domain.
+- The User-Agent is generic and identifies a student research crawler, without a personal e-mail.
+  The team can add a contact address in `config/outlets.yaml` (`user_agent`).
+
+## D3. Annotation
+- Human gold labels cannot be produced tonight. LLM annotators label pairs as `agent:<name>` (provisional, LLM-made),
+  following `docs/annotation_guideline.md`. These are clearly separated from human labels.
+- The 199 old human labels (`data/to_label_overlap.csv`) are imported as annotator `human:legacy`.
+  They were not blind (annotators saw overlap5), which is noted in the report.
+- Before the final report, the team must blind-label at least 300 pairs and 80 story origins with `app/label_app.py`.
+
+## D4. LLM judge
+- No paid API is called without the user's approval. `analysis/llm_judge.py` supports an `export`/`import` mode:
+  it writes prompts as JSONL batches that an LLM annotator labels, then imports the answers into `llm_labels`.
+  An `anthropic` backend exists but runs only if `ANTHROPIC_API_KEY` is set by the user.
+
+## D5. Shared code
+- Single database `data/news_v2.db`, accessed through `analysis/db.py`; schema in `docs/DATA_CONTRACT.md`.
+- Shared Python environment `.venv` (Python 3.11).
+- Modules by stage:
+  - data: `config/outlets.yaml`, `analysis/backfill_sitemap.py`, `analysis/import_legacy.py`
+  - text: `analysis/textutils.py`, `analysis/extract_credits.py`, `config/credit_aliases.yaml`,
+    `analysis/clean_dedup.py`, `analysis/pair_features.py`, `analysis/make_pairs_v2.py`
+  - graph: `analysis/build_trees.py`, `analysis/link_analysis.py`, `analysis/cascades.py`, `analysis/noise_experiment.py`
+  - eval: `docs/annotation_guideline.md`, `app/label_app.py`, `analysis/sample_gold.py`, `analysis/agreement.py`,
+    `analysis/llm_judge.py`, `app/dashboard.py`
+  - tests: one `tests/test_<stage>.py` per stage.
+
+## D6. VOV and crawl execution (2026-12-10)
+- VOV's robots.txt sets `Crawl-delay: 20`. We respect it and collect only 5 core sections
+  (chinh-tri, xa-hoi, kinh-te, the-gioi, phap-luat), in a separate process (~26 h).
+  Analysis starts with the other 8 outlets; VOV is added when its crawl finishes (pairs are upserted, so reruns are safe).
+- The crawl runs under `caffeinate -i` so the Mac does not sleep.
+- owner_group entries marked `# verify` still need a human check.
+
+## D7. End-of-article credits (2026-12-10)
+- trafilatura's precision mode drops end-of-article credits such as "(TTXVN/Vietnam+)". The crawler now stores them in
+  `tail` (precision tail + short recall lines + byline/source elements); `extract_credits.py` also scans tail-only lines
+  (fix in `extract()`). VietnamPlus "(TTXVN/Vietnam+)" → `ttxvn`; outlet self-bylines are skipped.
+- VietnamPlus crediting TTXVN is kept as a credit to EXT:ttxvn: VietnamPlus is treated as an outlet that republishes the
+  wire, so TTXVN-origin stories are attributed to the wire, not to VietnamPlus.
+
+## D8. Dan Tri throttling (2026-12-10 14:15)
+- From ~01:00 the Dan Tri fetch got continuous connect timeouts while all other outlets worked (no 4xx/5xx),
+  which looks like throttling. Only ~2.1k of 8.3k Dan Tri articles succeeded. We stopped, reset its 1,040 error rows,
+  and resumed with a 5 s delay (config copy `data/outlets_dantri_slow.yaml`) — slower, never harder.
+- If Dan Tri keeps timing out, we stop it and report Dan Tri as partially covered instead of retrying aggressively.
+- Analysis (Step 3) starts on the data already collected; all steps are re-runnable, so Dan Tri/VOV are added later.
+
+## D9. Edge target = text reuse, not "copying" (2026-12-10 23:00)
+Finding: 4 LLM annotators labelled 320 pairs (200 unique, 40 shared). In the highest containment bin (≥0.6 of B's
+5-shingles found in A) they labelled 57/64 pairs `same_event + common_source`: the shared text looked like TTXVN wire,
+ministry/police/weather releases or official speeches. Without the unseen source document, "B copied A" and
+"both reused the same release" cannot be told apart, and the guideline says to choose the cautious label.
+If edges required `derived`, the network would be almost empty and its edges would mostly reflect labelling caution.
+Decision:
+- The network models **text propagation**. Training target `reuse` = label in (verbatim, near, rewrite) OR
+  (label = same_event AND common_source ticked). `pairs.p_derived` stores P(reuse) (column name kept for the contract).
+- Credited external sources (TTXVN, Reuters, ...) still become EXT nodes in the trees. An uncredited edge A→B means
+  "B's text propagated from A, directly or via an uncredited common source". Results are reported in those words.
+- The share of reuse judged as common source by the LLM annotators (~89% in the top bin) is reported as a finding and limitation.
+- VietnamPlus is TTXVN's outlet: text propagated from VietnamPlus is reported as wire propagation.
+- LLM-annotator agreement is high (κ5 0.94–1.0) but inflated: all annotators are the same model. Human blind labels are still required.
+- The 194 `human:legacy` labels (derived vs not, no common-source tag) are used as an external check of P(reuse) ranking.
+
+## D10. Edge probability = P(same story) × P(text reuse) (2026-12-10 23:10)
+The D9 target (derived OR common_source) was too broad: the LLM annotators also ticked common_source for pairs that only share
+facts from the same official source, paraphrased (low containment). Trained on it, the model mostly learned
+"same event" (15k of 26k pairs ≥ 0.5; on human:legacy `derived` it scored AUC 0.85 vs 0.976 for containment alone).
+Now `pairs.p_derived` = P(same story | all features) × P(text reuse | containment, shared sentences):
+- P(same story): logistic regression, LLM-annotator labels (label ≠ unrelated), 5-fold CV AUC 0.918 (cosine alone 0.903).
+- P(text reuse): logistic regression on cont_dst_in_src + log(shared_sents), human:legacy `derived`, CV AUC 0.974
+  (optimistic: legacy annotators saw overlap5).
+- Result: 10,155 of 26,815 pairs have p ≥ 0.5. Script: analysis/train_edge_model.py.
+
+## D11. Story ids are not stable across make_pairs_v2 runs (2026-12-10 23:20)
+make_pairs_v2.py rewrites `stories` on every run, so a story_id can point to a different set of articles later.
+Story-origin labels are therefore tied to a membership snapshot: `data/gold_agent/stories_snapshot.csv` (story_id, url)
+taken when the prompts were exported. After any re-run, labels must be remapped to the new story with the largest
+article overlap (Jaccard ≥ 0.5) before fitting build_trees — `analysis/remap_story_labels.py` (run by scripts/run_pipeline.sh). (One sampled story, 11251, had already vanished.)
