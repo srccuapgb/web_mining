@@ -18,7 +18,16 @@
 | multi-outlet stories | 3,444 (12,136 articles) |
 | tree edges | 13,940: ROOT 7,616 · article→article 3,902 · EXT→article 2,422 |
 
-## RQ1 — Where does the text come from? (outlet level)
+## RQ1 — Text reuse vs independent coverage (edge model)
+
+| model | labels | 5-fold CV AUC | baseline |
+|---|---|---:|---|
+| P(same story) | 200 LLM-annotator pairs | 0.918 | cosine alone 0.903 |
+| P(text reuse) | 193 human:legacy pairs (25 derived) | 0.974 | containment alone 0.978 (optimistic, not blind) |
+
+10,155 of 26,815 pairs have p_derived ≥ 0.5. Details and the D9/D10 reasoning: [Step 3](steps/03_annotation_edge_model.md).
+
+## Outlets — where does the text come from? (link analysis)
 
 ![core outlet network](figures/outlet_network_core.png)
 
@@ -50,36 +59,7 @@ Findings:
 - The link-analysis rankings disagree with "who publishes first": Kendall τ(PageRank, first-share) = 0.39,
   τ(PageRank, Borda) = 0.28 (n = 9, not significant).
 
-## RQ2 — Are there copy communities?
-
-| method | communities | modularity |
-|---|---:|---:|
-| Louvain | 2 | 0.11 |
-| Kernighan–Lin | 2 | 0.09 |
-| Girvan–Newman (best level) | 6 | 0.03 |
-
-Louvain and Kernighan–Lin agree: **{VietnamPlus, VTV, VOV}**, the wire plus the state broadcasters,
-versus **{Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VnExpress, Znews}**, the newspapers.
-We do not report NMI against ownership yet: every outlet currently has its own `owner_group` string,
-so the comparison is meaningless until owner groups are harmonised by a person.
-
-## RQ3 — How do stories spread? (cascades)
-
-![cascade size](figures/cascade_size_ccdf.png) ![time to k outlets](figures/time_to_k.png)
-
-| origin | stories | mean size | mean cascade | mean depth | structural virality | share credited | median time to 3rd outlet |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| outlet article | 2,482 | 3.2 | 1.9 | 0.7 | 1.17 | 0.21 | 3.7 h |
-| external source | 962 | 4.4 | 3.1 | 1.8 | 1.45 | 0.70 | 3.1 h |
-| all | 3,444 | 3.5 | 2.2 | 1.0 | 1.29 | 0.39 | 3.5 h |
-
-- Stories that start from an external source (mostly TTXVN) are larger, deeper and more "viral"
-  (less star-like) than stories started by an outlet. They also reach more outlets faster.
-- Median time from the first article to the 2nd / 3rd / 5th outlet: 2.6 h / 3.5 h / 5.1 h.
-- Outlet "accelerator" (descriptive): after VietNamNet or VOV publish, the next two outlets arrive
-  2.5× and 2.1× faster than usual at that position. Znews and Dân Trí are at or below 1×.
-
-## RQ4 — Is origin identification robust to timestamp noise?
+## RQ2 — Origin identification and timestamp noise
 
 ![noise experiment](figures/noise_experiment.png)
 
@@ -100,6 +80,35 @@ The direction matches the synthetic results, but the confidence intervals overla
 yet a result. Almost all labelled origins are external sources, which "first published" can never
 pick. The fair baseline is therefore "first published + credits". Only 12 of the 28 labelled origins can
 be reached in the graph at all: uncredited official releases have no node.
+
+## RQ3 — Are there propagation communities?
+
+| method | communities | modularity |
+|---|---:|---:|
+| Louvain | 2 | 0.11 |
+| Kernighan–Lin | 2 | 0.09 |
+| Girvan–Newman (best level) | 6 | 0.03 |
+
+Louvain and Kernighan–Lin agree: **{VietnamPlus, VTV, VOV}**, the wire plus the state broadcasters,
+versus **{Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VnExpress, Znews}**, the newspapers.
+We do not report NMI against ownership yet: every outlet currently has its own `owner_group` string,
+so the comparison is meaningless until owner groups are harmonised by a person.
+
+## RQ4 — How do stories spread? (cascades)
+
+![cascade size](figures/cascade_size_ccdf.png) ![time to k outlets](figures/time_to_k.png)
+
+| origin | stories | mean size | mean cascade | mean depth | structural virality | share credited | median time to 3rd outlet |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| outlet article | 2,482 | 3.2 | 1.9 | 0.7 | 1.17 | 0.21 | 3.7 h |
+| external source | 962 | 4.4 | 3.1 | 1.8 | 1.45 | 0.70 | 3.1 h |
+| all | 3,444 | 3.5 | 2.2 | 1.0 | 1.29 | 0.39 | 3.5 h |
+
+- Stories that start from an external source (mostly TTXVN) are larger, deeper and more "viral"
+  (less star-like) than stories started by an outlet. They also reach more outlets faster.
+- Median time from the first article to the 2nd / 3rd / 5th outlet: 2.6 h / 3.5 h / 5.1 h.
+- Outlet "accelerator" (descriptive): after VietNamNet or VOV publish, the next two outlets arrive
+  2.5× and 2.1× faster than usual at that position. Znews and Dân Trí are at or below 1×.
 
 ## Limitations
 

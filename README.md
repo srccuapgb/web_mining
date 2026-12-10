@@ -11,6 +11,7 @@ cascade analysis) to find original sources, hubs and propagation communities. We
 with the simple "who published first" baseline, including when publish times are noisy.
 
 - Full project description: **[docs/OVERVIEW.md](docs/OVERVIEW.md)**
+- Results: [docs/RESULTS.md](docs/RESULTS.md) · Report draft: [docs/REPORT.md](docs/REPORT.md)
 - Design decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · Database schema: [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)
 
 ## Status
