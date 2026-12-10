@@ -21,7 +21,7 @@ with the simple "who published first" baseline, including when publish times are
 | 1 | Data collection: sitemap/listing backfill, 9 outlets, 4 weeks — [doc](docs/steps/01_data_collection.md) | Done for 7/9 outlets; Dân Trí, VOV still crawling |
 | 2 | Text processing: credits, dedup, candidate pairs, stories — [doc](docs/steps/02_text_processing.md) | Done (rerun when crawl finishes) |
 | 3 | Annotation and edge model — [doc](docs/steps/03_annotation_edge_model.md) | Done with provisional labels; blind human gold pending |
-| 4 | Propagation trees, link analysis, cascades, noise experiment | In progress |
+| 4 | Propagation trees, link analysis, cascades, noise experiment — [doc](docs/steps/04_graph_analysis.md) | Done; validated on synthetic data |
 | 5 | Dashboard and end-to-end pipeline | In progress |
 | 6 | Results and report | In progress |
 
