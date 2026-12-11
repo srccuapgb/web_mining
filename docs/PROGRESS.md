@@ -88,3 +88,16 @@ All numbers are provisional: dantri (2.3k/8.3k) and vov (0.8k/3.9k) are still cr
 - Project overview (docs/OVERVIEW.md), one doc per stage (docs/steps/01–05) and docs/RESULTS.md; code committed stage by stage on branch `phase-b`.
 - LLM annotator ids renamed to `agent:llm-*` (labels, story_origin, llm_labels); pipeline default `ORIGIN_ANNOTATORS=agent:llm-s*`.
 - Still open: Dân Trí / VOV crawl → rerun `scripts/run_pipeline.sh`; blind human gold labels; harmonised owner groups.
+
+## Step 8 — rerun with complete Dân Trí (2026-12-11 08:00–08:10)
+- Dân Trí crawl finished: 7,138 ok, 354 empty, 783 skipped, 0 errors. VOV still crawling (~2.3k of 3.9k; ETA ~17:00).
+- During the rerun the pipeline held the SQLite write lock > 60 s and crashed the VOV fetch worker ("database is locked").
+  Fixed: fetch workers now retry locked writes (commit 7875467); VOV restarted and survived the next lock.
+- Pipeline (all 9 steps, ~10 min): 49.6k non-duplicate ok articles; 38,777 pairs (14,318 with p_derived ≥ 0.5);
+  4,232 stories (15,552 articles); 17,603 tree edges (root 9,626 · derived 5,279 · external 2,698).
+- Story-label remap: 57/59 snapshot stories matched (median Jaccard 0.91); 1 label dropped → 27 labelled stories.
+- Edge model unchanged (same training labels): P(same story) CV AUC 0.918, P(text reuse) 0.974.
+- Main changes: Dân Trí moves to PageRank rank 3 (0.041) once complete; flows among dantri/tuoitre/vietnamnet/thanhnien
+  are now among the largest uncredited ones. Kendall τ(PageRank, first-share) = 0.61. Origin Acc@1 (n=27):
+  arborescence 0.41 → 0.36 (σ = 0 → 60 min) vs first+credit 0.22 → 0.16. Communities unchanged
+  ({vietnamplus, vtv, vov} vs newspapers). Full doc refresh after the VOV crawl.
