@@ -28,8 +28,8 @@ Phân công slot (nhóm tự điền):
 
 ## Các bước
 
-1. **Nhận file** `label_package.db` (khoảng vài MB) và thư mục `gold/` (gồm `pairs_gold.csv`, `stories_gold.csv`)
-   từ người giữ database chính, **qua kênh riêng của nhóm** (Drive/Zalo).
+1. **Lấy code**: `git clone` repo rồi `git checkout phase-b`. Danh sách mẫu đã có sẵn trong `labels/gold/`.
+   **Nhận file** `label_package.db` (khoảng 10 MB) từ người giữ database chính **qua kênh riêng của nhóm** (Drive/Zalo).
    File chứa nội dung bài báo nên **không được đưa lên GitHub hay chia sẻ công khai**.
 2. **Cài môi trường** (một lần), từ thư mục gốc của repo:
    ```bash
@@ -37,9 +37,9 @@ Phân công slot (nhóm tự điền):
    ```
 3. **Mở app**:
    ```bash
-   NEWS_DB=/đường/dẫn/label_package.db GOLD_DIR=/đường/dẫn/gold .venv/bin/streamlit run app/label_app.py
+   NEWS_DB=/đường/dẫn/label_package.db GOLD_DIR=labels/gold .venv/bin/streamlit run app/label_app.py
    ```
-   Trên Windows (PowerShell): `$env:NEWS_DB="..."; $env:GOLD_DIR="..."; .venv\Scripts\streamlit run app/label_app.py`
+   Trên Windows (PowerShell): `$env:NEWS_DB="..."; $env:GOLD_DIR="labels/gold"; .venv\Scripts\streamlit run app/label_app.py`
 4. **Nhập tên** ở thanh bên (ví dụ `Ngoc Anh`, app tự đổi thành `human:ngoc_anh`). Mỗi người dùng một tên cố định trong mọi buổi.
 5. **Gán nhãn cặp bài**: chọn hàng đợi `overlap` trước, xong rồi đến `slot:<số của bạn>`.
    Đọc cả hai bài rồi chọn nhãn theo [annotation_guideline.md](annotation_guideline.md). Tóm tắt:
