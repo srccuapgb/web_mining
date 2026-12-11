@@ -23,6 +23,7 @@ import logging
 import os
 import re
 import signal
+import sqlite3
 import sys
 import threading
 import time
@@ -39,6 +40,7 @@ import db as dbmod  # noqa: E402  (analysis/db.py)
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_CONFIG = os.path.join(ROOT, "config", "outlets.yaml")
 log = logging.getLogger("backfill")
+LOCK_RETRIES = 60  # x (10 s pause + 60 s sqlite timeout) before a fetch worker gives up on a locked DB
 
 
 # ----------------------------------------------------------------------------- config
@@ -895,30 +897,42 @@ def cmd_fetch(args, cfg):
                         break
                     status, f, err = fetch_one(client, url, cfg, p_lo, p_hi)
                     ts = now_iso()
-                    if status in ("retry", "backoff"):
-                        att = db.execute("SELECT attempts FROM articles WHERE url=?", (url,)).fetchone()[0] + 1
-                        st = "error" if att >= max_att else "pending"
-                        db.execute("UPDATE articles SET attempts=?, fetch_status=?, fetched_at=? WHERE url=?",
-                                   (att, st, ts, url))
-                        log.warning("%s: %s (%s) attempt %d", o["id"], url, err, att)
-                        if status == "backoff":
-                            log.warning("%s: server says slow down; pausing 120 s", o["id"])
-                            if stop.wait(120):
+                    for lock_try in range(LOCK_RETRIES):  # another process (e.g. the pipeline) may hold
+                        try:                               # the write lock longer than the 60 s timeout
+                            if status in ("retry", "backoff"):
+                                att = db.execute("SELECT attempts FROM articles WHERE url=?", (url,)).fetchone()[0] + 1
+                                st = "error" if att >= max_att else "pending"
+                                db.execute("UPDATE articles SET attempts=?, fetch_status=?, fetched_at=? WHERE url=?",
+                                           (att, st, ts, url))
+                                log.warning("%s: %s (%s) attempt %d", o["id"], url, err, att)
+                            elif f is None:
+                                db.execute("UPDATE articles SET fetch_status=?, attempts=attempts+1, fetched_at=? "
+                                           "WHERE url=?", (status, ts, url))
+                                if err:
+                                    log.info("%s: %s -> %s (%s)", o["id"], url, status, err)
+                            else:
+                                db.execute(
+                                    "UPDATE articles SET title=?, summary=?, section=?, body=?, lead=?, tail=?, "
+                                    "published_at=COALESCE(?, published_at), "
+                                    "published_at_source=CASE WHEN ? IS NOT NULL THEN 'meta' ELSE published_at_source END, "
+                                    "fetched_at=?, fetch_status=?, attempts=attempts+1 WHERE url=?",
+                                    (f["title"], f["summary"], f["section"], f["body"], f["lead"], f["tail"],
+                                     f["published_at"], f["published_at"], ts, status, url))
+                            db.commit()
+                            break
+                        except sqlite3.OperationalError as e:
+                            if "locked" not in str(e) and "busy" not in str(e):
+                                raise
+                            db.rollback()
+                            log.warning("%s: database locked, retry %d/%d in 10 s", o["id"], lock_try + 1, LOCK_RETRIES)
+                            if stop.wait(10):
                                 break
-                    elif f is None:
-                        db.execute("UPDATE articles SET fetch_status=?, attempts=attempts+1, fetched_at=? "
-                                   "WHERE url=?", (status, ts, url))
-                        if err:
-                            log.info("%s: %s -> %s (%s)", o["id"], url, status, err)
                     else:
-                        db.execute(
-                            "UPDATE articles SET title=?, summary=?, section=?, body=?, lead=?, tail=?, "
-                            "published_at=COALESCE(?, published_at), "
-                            "published_at_source=CASE WHEN ? IS NOT NULL THEN 'meta' ELSE published_at_source END, "
-                            "fetched_at=?, fetch_status=?, attempts=attempts+1 WHERE url=?",
-                            (f["title"], f["summary"], f["section"], f["body"], f["lead"], f["tail"],
-                             f["published_at"], f["published_at"], ts, status, url))
-                    db.commit()
+                        raise sqlite3.OperationalError("database stayed locked; giving up")
+                    if status == "backoff":
+                        log.warning("%s: server says slow down; pausing 120 s", o["id"])
+                        if stop.wait(120):
+                            break
                     n += 1
                     counts[status] = counts.get(status, 0) + 1
                     if n % 50 == 0:
