@@ -101,4 +101,4 @@ pytest tests/test_backfill.py                                     # 66 offline t
 ## Known limitations
 
 - Sections differ per outlet (VOV is restricted to 5 sections), so per-outlet counts are not directly comparable.
-- `owner_group` values in `config/outlets.yaml` marked `# verify` need a human check.
+- Governing bodies were checked on the outlets' own pages on 2026-12-11 (D12); they can change with further press restructuring.

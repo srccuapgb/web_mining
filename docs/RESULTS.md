@@ -61,8 +61,8 @@ Findings:
   as *text propagation*, not copying.
 - With the complete crawl, **Dân Trí is the most "original" newspaper by PageRank (0.040) and authority**,
   even though it publishes first less often than Tuổi Trẻ, Thanh Niên or VnExpress.
-- Znews credits Tiền Phong 218 times (EXT:tienphong → znews). This may reflect an ownership or content
-  partnership; it still needs checking.
+- Znews → Tiền Phong (218 credited edges) is **content syndication**: Znews republishes Tiền Phong articles with
+  the original byline and a "Xem bài gốc" link; the two have different governing bodies (D12).
 - PageRank and "who publishes first" are related but not the same: Kendall τ(PageRank, first-share) = 0.56
   (p = 0.04), τ(PageRank, Borda) = 0.50 (p = 0.08), n = 9.
 
@@ -93,18 +93,22 @@ so the defaults are used.
 
 ## RQ3 — Are there propagation communities?
 
-| method | communities | modularity |
-|---|---:|---:|
-| Louvain | 2 | 0.090 |
-| Kernighan–Lin | 2 | 0.073 |
-| Girvan–Newman (best level) | 5 | 0.035 |
+| method | communities | modularity | NMI vs ownership type | ARI vs ownership type |
+|---|---:|---:|---:|---:|
+| Louvain | 2 | 0.090 | 0.65 | 0.39 |
+| Kernighan–Lin (bisection) | 2 | 0.060 | 0.48 | 0.23 |
+| Girvan–Newman (best level) | 5 | 0.035 | 0.73 | 0.29 |
+| ownership type itself (reference) | 4 | 0.020 | 1 | 1 |
 
-Louvain finds **{VietnamPlus, VTV, VOV}**, the wire plus the state broadcasters, versus
-**{Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VnExpress, Znews}**, the newspapers. Kernighan–Lin
-(a forced bisection) puts VnExpress with the first group. Modularity is low: apart from the
-VietnamPlus → broadcaster flows, propagation is spread over all pairs of newspapers.
-We do not report NMI against ownership yet: every outlet currently has its own `owner_group` string,
-so the comparison is meaningless until owner groups are harmonised by a person.
+Ownership types (verified on 2026-12-11, D12): national state media {VietnamPlus/TTXVN, VTV, VOV}, Party/youth press
+{Tuổi Trẻ, Thanh Niên}, ministry press {Dân Trí, VietNamNet, VnExpress}, association press {Znews}.
+
+- Louvain finds **{VietnamPlus, VTV, VOV}**, which is exactly the national state media group, versus all newspapers.
+- Among newspapers, **propagation does not follow ownership**: Louvain merges Party/youth, ministry and association
+  papers into one community, and the ownership partition itself has almost no modularity (0.02). The dense two-way
+  flows between Dân Trí, Tuổi Trẻ, Thanh Niên and VietNamNet cross ownership types.
+- Modularity is low overall: apart from the VietnamPlus → broadcaster flows, propagation is spread over all pairs
+  of newspapers. Kernighan–Lin is a forced balanced bisection, so its split is less informative.
 
 ## RQ4 — How do stories spread? (cascades)
 

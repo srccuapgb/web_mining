@@ -93,3 +93,27 @@ make_pairs_v2.py rewrites `stories` on every run, so a story_id can point to a d
 Story-origin labels are therefore tied to a membership snapshot: `data/gold_agent/stories_snapshot.csv` (story_id, url)
 taken when the prompts were exported. After any re-run, labels must be remapped to the new story with the largest
 article overlap (Jaccard ≥ 0.5) before fitting build_trees — `analysis/remap_story_labels.py` (run by scripts/run_pipeline.sh). (One sampled story, 11251, had already vanished.)
+
+## D12. Ownership groups for RQ3, and the Znews–Tiền Phong credits (2026-12-11)
+Each outlet's governing body ("cơ quan chủ quản") was checked on the outlet's own footer on 2026-12-11
+(Thanh Niên and VnExpress have no footer line; see the sources in `config/outlets.yaml`, field `governing_body`):
+
+| outlet | governing body | owner_group (used for NMI/ARI) |
+|---|---|---|
+| vietnamplus | Thông tấn xã Việt Nam | national_state_media |
+| vtv | Đài Truyền hình Việt Nam | national_state_media |
+| vov | Đài Tiếng nói Việt Nam | national_state_media |
+| tuoitre | Cơ quan Báo và Phát thanh, Truyền hình TP.HCM | party_youth_press |
+| thanhnien | Trung ương Đoàn TNCS Hồ Chí Minh | party_youth_press |
+| dantri | Bộ Nội vụ | ministry_press |
+| vietnamnet | Bộ Dân tộc và Tôn giáo (not the Ministry of Science and Technology, as the first config said) | ministry_press |
+| vnexpress | Bộ Khoa học và Công nghệ | ministry_press |
+| znews | Hội Xuất bản Việt Nam | association_press |
+
+No two crawled outlets share a governing body, so comparing communities with governing bodies would be trivial.
+We compare with these four ownership types instead.
+
+Znews → Tiền Phong (218 tree edges, 373 credits): Znews republishes Tiền Phong articles with the original byline
+("Tên/Tiền Phong") and a "Xem bài gốc" link to tienphong.vn. This is credited content syndication, not common
+ownership (Tiền Phong belongs to the Central Youth Union, Znews to the Vietnam Publishers Association). Znews
+republishes VTC News the same way (EXT:vtc → znews).

@@ -134,8 +134,9 @@ See [RESULTS.md](RESULTS.md) for full tables and figures. Summary:
 - **RQ2.** Synthetic data: Acc@1 0.93 → 0.81 (arborescence + tolerance) vs 0.67 → 0.39 (first published) from
   σ = 0 to 60 min. Real data ⟨prov⟩ (n = 27): arborescence 0.41 → 0.35 vs first published + credits
   0.22 → 0.17 and PageRank 0.26 → 0.19; the CIs overlap.
-- **RQ3.** Two communities (Louvain, modularity 0.09): wire + state broadcasters {VietnamPlus, VTV, VOV} vs
-  newspapers. Ownership comparison is pending harmonised owner groups.
+- **RQ3.** Two communities (Louvain, modularity 0.09): {VietnamPlus, VTV, VOV} vs newspapers. The first matches the
+  national state media ownership type exactly (NMI 0.65, ARI 0.39 against four verified ownership types), but among
+  newspapers propagation crosses ownership lines (the ownership partition has modularity 0.02).
 - **RQ4.** Stories from external sources are larger (4.7 vs 3.4 articles), deeper (1.8 vs 0.7) and more credited
   (69% vs 20% of edges) than stories started by an outlet. The median time to the 3rd outlet is 3.7 h.
 - **Outlets.** TTXVN has the highest PageRank and authority; VietnamPlus is the main hub (1,504 credited wire

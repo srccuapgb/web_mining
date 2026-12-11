@@ -103,4 +103,4 @@ pytest tests/test_graph.py                                                     #
   police) have no node, so the earliest outlet that reused them is reported as the origin.
 - The article-level graph is a forest of story trees, so community detection only makes sense at
   outlet level.
-- `owner_group` values are not yet harmonised, so NMI against ownership is not meaningful on real data yet.
+- No two crawled outlets share a governing body, so communities are compared with four ownership types (D12), not with governing bodies.

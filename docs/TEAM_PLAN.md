@@ -8,7 +8,7 @@ Phần code, dữ liệu và kết quả trên toàn bộ crawl đã xong (PR #1
 | Thành viên | Slot gán nhãn | Việc riêng | Phụ trách khi trình bày / hỏi đáp |
 |---|:---:|---|---|
 | **Phạm Thị Ngọc Anh** | 1 | Giữ database chính: gửi gói gán nhãn, nhận lại và import nhãn, chạy lại đánh giá; điều phối nhóm và merge PR | Tổng quan, RQ1, Step 3 (gán nhãn, edge model) |
-| **Trần Mai Dương** | 2 | Chuẩn hoá `owner_group` trong `config/outlets.yaml`; kiểm tra quan hệ Znews ↔ Tiền Phong; viết đoạn diễn giải RQ3 | Step 1–2 (thu thập, xử lý văn bản, credit) |
+| **Trần Mai Dương** | 2 | Rà soát kết quả tra cứu cơ quan chủ quản và Znews ↔ Tiền Phong ([DECISIONS.md](DECISIONS.md) D12, đã làm sẵn); đọc lại đoạn RQ3 | Step 1–2 (thu thập, xử lý văn bản, credit) |
 | **Vũ Thuỳ Linh** | 3 | Biên tập [REPORT.md](REPORT.md): văn phong, mục Team contributions; tổng hợp góp ý của nhóm về [DECISIONS.md](DECISIONS.md) | Step 4a (cây lan truyền, PageRank/HITS, cộng đồng) – RQ2, RQ3 |
 | **Phạm Gia Bảo** | 4 | Làm slide và kịch bản demo dashboard; chụp ảnh màn hình dashboard cho slide | Step 4b–5 (cascade, thí nghiệm nhiễu, dashboard) – RQ4, demo |
 
@@ -64,22 +64,18 @@ ORIGIN_ANNOTATORS="human:*" bash scripts/run_pipeline.sh
 Sau đó cập nhật các số có đánh dấu ⟨prov⟩ trong [REPORT.md](REPORT.md) và bảng RQ1/RQ2 trong [RESULTS.md](RESULTS.md)
 (có thể nhờ trợ lý code làm bước này), commit và push. Cuối cùng merge PR #1 khi cả nhóm đã duyệt.
 
-### 4.3 Chuẩn hoá owner_group — Mai Dương
-Vấn đề: hiện mỗi tòa soạn có một chuỗi `owner_group` riêng, nên so sánh cộng đồng với nhóm chủ quản (NMI/ARI) vô nghĩa.
-1. Với từng tòa soạn trong `config/outlets.yaml` (các dòng có `# verify`), tra **cơ quan chủ quản hiện tại**
-   (năm 2026, sau đợt sắp xếp bộ ngành 2025) trên trang "Giới thiệu" / chân trang của báo. Ghi nguồn tra cứu.
-2. Chọn **một mức nhóm** dùng cho phân tích và ghi rõ trong DECISIONS (thêm mục **D12**). Gợi ý, cần kiểm chứng:
-   - *Hãng tin và đài quốc gia*: vietnamplus (TTXVN), vtv, vov;
-   - *Báo của tổ chức Đảng / đoàn thể*: tuoitre, thanhnien;
-   - *Báo thuộc bộ, ngành*: dantri, vietnamnet, vnexpress;
-   - *Hội, hiệp hội*: znews.
-3. Viết **cùng một chuỗi** cho các tòa soạn cùng nhóm; bỏ chú thích `# verify` khi đã kiểm chứng.
-4. Znews ↔ Tiền Phong: Znews ghi nguồn Tiền Phong 218 lần. Kiểm tra (trang giới thiệu, chân trang, tin tức) xem hai
-   báo có quan hệ sở hữu hay hợp tác nội dung không; ghi kết luận một câu vào D12.
-5. Commit `config/outlets.yaml` và `docs/DECISIONS.md`. Ngọc Anh chạy:
-   `python analysis/backfill_sitemap.py stats && python analysis/link_analysis.py --out data/results`
-   rồi cập nhật bảng RQ3 trong RESULTS (cột NMI/ARI).
-6. Viết 1–2 đoạn diễn giải RQ3 cho REPORT mục 6 (cộng đồng có trùng nhóm chủ quản không, vì sao).
+### 4.3 Rà soát nhóm chủ quản — Mai Dương
+Phần tra cứu đã làm xong (ngày 11/12): cơ quan chủ quản lấy từ chân trang của từng báo, ghi trong `config/outlets.yaml`
+(trường `governing_body`, kèm nguồn) và [DECISIONS.md](DECISIONS.md) mục **D12**. Việc của bạn là kiểm tra lại:
+1. Mở chân trang từng báo, đối chiếu với bảng D12. Thanh Niên và VnExpress không ghi cơ quan chủ quản ở chân trang,
+   nên cần tìm thêm một nguồn chính thức (trang "Giới thiệu", giấy phép hoạt động, quyết định của cơ quan chủ quản).
+2. Xem cách chia 4 nhóm (`national_state_media`, `party_youth_press`, `ministry_press`, `association_press`) có hợp lý
+   không, nhất là Tuổi Trẻ (Cơ quan Báo và Phát thanh, Truyền hình TP.HCM) và Znews (Hội Xuất bản Việt Nam).
+3. Mở 2–3 bài Znews có dòng "Tên/Tiền Phong" ở cuối để xác nhận đây là bài đăng lại có link "Xem bài gốc".
+4. Nếu cần sửa, sửa `config/outlets.yaml` và D12, commit, rồi nhờ Ngọc Anh chạy
+   `python analysis/backfill_sitemap.py stats && python analysis/link_analysis.py --out data/results`.
+5. Đọc lại đoạn RQ3 trong [RESULTS.md](RESULTS.md) và REPORT mục 6; chuẩn bị trả lời câu hỏi
+   "cộng đồng có theo cơ quan chủ quản không?".
 
 ### 4.4 Biên tập báo cáo — Thuỳ Linh
 1. Đọc [REPORT.md](REPORT.md) từ đầu đến cuối; sửa văn phong, thống nhất thuật ngữ (dùng "text propagation", không dùng "copying").
