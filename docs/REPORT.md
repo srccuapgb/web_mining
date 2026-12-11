@@ -170,7 +170,14 @@ portals as crawled nodes.
 
 ## Team contributions
 
-_To be filled in by the team._
+_Draft from the Phase B task plan ([TEAM_PLAN.md](TEAM_PLAN.md)); the team must confirm it and add Phase A work._
+
+| Member | Phase B contributions |
+|---|---|
+| Phạm Thị Ngọc Anh | project coordination, main database and pipeline runs, edge model and evaluation, gold-label import and agreement analysis; gold labels (slot 1) |
+| Trần Mai Dương | review of the crawl and ownership data (D12), data and text-processing sections; gold labels (slot 2) |
+| Vũ Thuỳ Linh | report editing, propagation trees, link analysis and community sections; gold labels (slot 3) |
+| Phạm Gia Bảo | slides and dashboard demo, cascade and noise-experiment sections; gold labels (slot 4) |
 
 ## References
 

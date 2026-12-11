@@ -9,8 +9,8 @@ Phần code, dữ liệu và kết quả trên toàn bộ crawl đã xong (PR #1
 |---|:---:|---|---|
 | **Phạm Thị Ngọc Anh** | 1 | Giữ database chính: gửi gói gán nhãn, nhận lại và import nhãn, chạy lại đánh giá; điều phối nhóm và merge PR | Tổng quan, RQ1, Step 3 (gán nhãn, edge model) |
 | **Trần Mai Dương** | 2 | Rà soát kết quả tra cứu cơ quan chủ quản và Znews ↔ Tiền Phong ([DECISIONS.md](DECISIONS.md) D12, đã làm sẵn); đọc lại đoạn RQ3 | Step 1–2 (thu thập, xử lý văn bản, credit) |
-| **Vũ Thuỳ Linh** | 3 | Biên tập [REPORT.md](REPORT.md): văn phong, mục Team contributions; tổng hợp góp ý của nhóm về [DECISIONS.md](DECISIONS.md) | Step 4a (cây lan truyền, PageRank/HITS, cộng đồng) – RQ2, RQ3 |
-| **Phạm Gia Bảo** | 4 | Làm slide và kịch bản demo dashboard; chụp ảnh màn hình dashboard cho slide | Step 4b–5 (cascade, thí nghiệm nhiễu, dashboard) – RQ4, demo |
+| **Vũ Thuỳ Linh** | 3 | Biên tập [REPORT.md](REPORT.md): văn phong, xác nhận mục Team contributions (đã có bản nháp); tổng hợp góp ý của nhóm về [DECISIONS.md](DECISIONS.md) | Step 4a (cây lan truyền, PageRank/HITS, cộng đồng) – RQ2, RQ3 |
+| **Phạm Gia Bảo** | 4 | Hoàn thiện slide (bản nháp 14 slide đã có: [presentation/phase_b_presentation.pptx](presentation/phase_b_presentation.pptx)) và kịch bản demo dashboard; chụp ảnh màn hình dashboard | Step 4b–5 (cascade, thí nghiệm nhiễu, dashboard) – RQ4, demo |
 
 Ai cũng gán nhãn (khoảng 6 giờ mỗi người). Việc riêng của mỗi người khoảng 2–3 giờ, nên khối lượng
 xấp xỉ nhau. Mỗi người nên đọc kỹ doc của phần mình phụ trách trong [docs/steps/](steps/) để trả lời câu hỏi.
@@ -86,14 +86,13 @@ Phần tra cứu đã làm xong (ngày 11/12): cơ quan chủ quản lấy từ 
 5. Sau đợt 2, thay các số ⟨prov⟩ (nếu Ngọc Anh chưa làm) và bỏ chữ "draft" ở đầu báo cáo.
 
 ### 4.5 Slide và demo — Gia Bảo
-1. Khung slide gợi ý (12–15 slide): vấn đề → RQ1–RQ4 → dữ liệu → pipeline (dùng sơ đồ trong [OVERVIEW.md](OVERVIEW.md))
-   → edge model → cây lan truyền (1 ví dụ story) → mạng tòa soạn → cộng đồng → cascade → thí nghiệm nhiễu
-   → hạn chế → kết luận. Hình có sẵn trong [docs/figures/](figures/).
-2. Demo dashboard chạy trên máy Ngọc Anh (máy có database):
-   `streamlit run app/dashboard.py`. Chọn sẵn 2 story minh hoạ: một story bắt nguồn từ TTXVN, một story bắt nguồn từ
-   một báo; chụp màn hình dự phòng phòng khi demo lỗi.
+1. Bản nháp 14 slide (tiếng Anh, số liệu cuối, biểu đồ PowerPoint gốc, speaker notes ghi người trình bày) đã có ở
+   [presentation/phase_b_presentation.pptx](presentation/phase_b_presentation.pptx). Việc của bạn: đọc lại, chỉnh theo yêu cầu
+   của môn (số phút, template nếu có), thêm 1–2 ảnh chụp dashboard.
+2. Demo dashboard chạy trên máy Ngọc Anh (máy có database): `streamlit run app/dashboard.py`. Chọn sẵn 2 story
+   minh hoạ: một story bắt nguồn từ TTXVN, một story bắt nguồn từ một báo; chụp màn hình dự phòng phòng khi demo lỗi.
 3. Kịch bản demo 3 phút: Tổng quan → Câu chuyện (cây lan truyền) → So sánh cặp bài (câu trùng được tô) → Mạng lưới.
-4. Phân slide cho từng người theo cột "Phụ trách khi trình bày".
+4. Sau đợt 2 (nhãn người), cập nhật slide 6, 12, 13 theo số mới (xem [presentation/README.md](presentation/README.md)).
 
 ## 5. Câu hỏi thường gặp khi bảo vệ (mỗi người chuẩn bị phần của mình)
 
