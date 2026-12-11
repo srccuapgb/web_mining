@@ -8,12 +8,14 @@ nên đây là bước quan trọng nhất còn lại của project.
 
 | Phần | Số lượng mỗi người | Ước tính thời gian |
 |---|---|---|
-| Cặp bài, hàng đợi `overlap` (cả 4 người cùng gán, để tính κ) | 100 cặp | ~2 giờ |
-| Cặp bài, hàng đợi `slot:<số của bạn>` | 50 cặp | ~1 giờ |
-| Story, hàng đợi `overlap` | 20 story | ~1 giờ |
-| Story, hàng đợi `slot:<số của bạn>` | 15 story | ~45 phút |
+| Cặp bài, hàng đợi `overlap` (cả 4 người cùng gán, để tính κ) | 100 cặp | ~2,5 giờ |
+| Cặp bài, hàng đợi `slot:<số của bạn>` | 50 cặp | ~1,25 giờ |
+| Story, hàng đợi `overlap` | 20 story | ~1,5 giờ |
+| Story, hàng đợi `slot:<số của bạn>` | 15 story | ~1 giờ |
 
-Tổng cộng khoảng **4–5 giờ mỗi người**, có thể chia làm nhiều buổi vì app tự lưu sau mỗi nhãn.
+Tổng cộng khoảng **6 giờ mỗi người**, có thể chia làm nhiều buổi vì app tự lưu sau mỗi nhãn.
+Story trung bình có 10 bài (từ 3 đến 47 bài); với story dài, chỉ cần đọc kỹ các bài đăng sớm nhất và các dòng ghi nguồn.
+Danh sách mẫu (chỉ URL) nằm trong [labels/gold/](../labels/gold/).
 
 Phân công slot (nhóm tự điền):
 

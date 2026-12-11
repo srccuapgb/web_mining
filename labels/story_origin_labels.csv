@@ -15,7 +15,6 @@ story_id,annotator,origin
 21974,agent:llm-s1,EXT:ttxvn
 22019,agent:llm-s1,EXT:chinhphu
 25667,agent:llm-s1,EXT:other
-58,agent:llm-s2,EXT:ttxvn
 384,agent:llm-s2,EXT:other
 1696,agent:llm-s2,EXT:bocongan
 5367,agent:llm-s2,EXT:ttxvn
@@ -24,6 +23,6 @@ story_id,annotator,origin
 15809,agent:llm-s2,EXT:bocongan
 18643,agent:llm-s2,EXT:ttxvn
 19166,agent:llm-s2,EXT:chinhphu
+19956,agent:llm-s2,EXT:ttxvn
 20952,agent:llm-s2,EXT:bocongan
-21548,agent:llm-s2,EXT:ttxvn
 24817,agent:llm-s2,https://tuoitre.vn/chu-tich-xa-phuong-se-nhan-duoc-danh-sach-nguoi-vi-pham-giao-thong-tu-cuc-csgt-100261205084754779.htm
