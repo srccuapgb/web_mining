@@ -12,6 +12,7 @@ with the simple "who published first" baseline, including when publish times are
 
 - Full project description: **[docs/OVERVIEW.md](docs/OVERVIEW.md)**
 - Results: [docs/RESULTS.md](docs/RESULTS.md) · Report draft: [docs/REPORT.md](docs/REPORT.md)
+- Remaining work and team assignments: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md)
 - Design decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · Database schema: [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)
 
 ## Status
@@ -25,7 +26,7 @@ with the simple "who published first" baseline, including when publish times are
 | 4 | Propagation trees, link analysis, cascades, noise experiment — [doc](docs/steps/04_graph_analysis.md) | Done; validated on synthetic data |
 | 5 | Dashboard and end-to-end pipeline — [doc](docs/steps/05_dashboard_pipeline.md) | Done |
 | 6 | Results — [RESULTS.md](docs/RESULTS.md), [decisions](docs/DECISIONS.md), [progress log](docs/PROGRESS.md) | Final crawl done; label-dependent numbers wait for the human gold set |
-| 7 | Blind human gold labels — [guide](docs/LABELLING.md) | **To do (team)** |
+| 7 | Blind human gold labels — [guide](docs/LABELLING.md), [team plan](docs/TEAM_PLAN.md) | **To do (team)** |
 
 ## Phase A (progress report, 23 Nov 2026)
 

@@ -17,14 +17,14 @@ Tổng cộng khoảng **6 giờ mỗi người**, có thể chia làm nhiều b
 Story trung bình có 10 bài (từ 3 đến 47 bài); với story dài, chỉ cần đọc kỹ các bài đăng sớm nhất và các dòng ghi nguồn.
 Danh sách mẫu (chỉ URL) nằm trong [labels/gold/](../labels/gold/).
 
-Phân công slot (nhóm tự điền):
+Phân công slot (xem thêm [TEAM_PLAN.md](TEAM_PLAN.md)):
 
 | Slot | Thành viên |
 |---|---|
-| 1 | |
-| 2 | |
-| 3 | |
-| 4 | |
+| 1 | Phạm Thị Ngọc Anh |
+| 2 | Trần Mai Dương |
+| 3 | Vũ Thuỳ Linh |
+| 4 | Phạm Gia Bảo |
 
 ## Các bước
 
