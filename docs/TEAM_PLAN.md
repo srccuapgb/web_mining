@@ -44,16 +44,17 @@ Mỗi người sửa file khác nhau (bảng phân công ở trên) nên gần n
 
 ### 4.1 Gán nhãn gold — cả nhóm
 Làm theo [LABELLING.md](LABELLING.md). Tóm tắt:
-1. Nhận `label_package.db` từ Ngọc Anh qua Drive/Zalo của nhóm (không đưa lên GitHub).
-2. `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
-3. `NEWS_DB=<đường dẫn>/label_package.db GOLD_DIR=labels/gold .venv/bin/streamlit run app/label_app.py`
-4. Nhập tên (ví dụ `Ngoc Anh`), gán hàng đợi `overlap` trước, rồi `slot:<số của bạn>`, cho cả cặp bài và story.
-5. Không bàn đáp án với nhau. Xong thì gửi lại file, đổi tên thành `label_package_<tên>.db`.
+1. Nhận 2 file của mình từ Ngọc Anh qua Drive/Zalo của nhóm (không đưa lên GitHub):
+   `nhan_gold_<tên>.xlsx` (điền nhãn) và `doc_bai_<tên>.html` (đọc bài). Không cần cài Python.
+2. Mở file Excel (hoặc Google Sheets/Numbers), đọc sheet `Huong dan`.
+3. Điền các ô màu vàng: cột NHÃN trong sheet `Cap bai`, cột NGUỒN GỐC ở các dòng xanh trong sheet `Story`.
+4. Không bàn đáp án với nhau. Xong thì gửi lại chính file `nhan_gold_<tên>.xlsx`.
 
 ### 4.2 Giữ database và chạy lại đánh giá — Ngọc Anh
 ```bash
-# gửi đi: data/gold/label_package.db (một bản cho mỗi người, kể cả bản thân)
-# nhận lại: chép 4 file vào data/gold/returned/
+# gửi đi: data/gold/to_send/nhan_gold_<tên>.xlsx + doc_bai_<tên>.html (analysis/label_sheet.py make)
+# nhận lại: chép 4 file Excel vào data/gold/returned/ rồi chuyển sang .db
+for f in data/gold/returned/*.xlsx; do python analysis/label_sheet.py to-db "$f"; done
 python analysis/label_package.py import data/gold/returned/*.db --dry-run   # kiểm tra: mỗi file ~150 cặp, ~35 story
 python analysis/label_package.py import data/gold/returned/*.db
 python analysis/agreement.py report          # κ người–người (overlap) và người–LLM

@@ -26,38 +26,42 @@ Phân công slot (xem thêm [TEAM_PLAN.md](TEAM_PLAN.md)):
 | 3 | Vũ Thuỳ Linh |
 | 4 | Phạm Gia Bảo |
 
-## Các bước
+## Các bước (cách chính: file Excel)
 
-1. **Lấy code**: `git clone` repo rồi `git checkout phase-b`. Danh sách mẫu đã có sẵn trong `labels/gold/`.
-   **Nhận file** `label_package.db` (khoảng 10 MB) từ người giữ database chính **qua kênh riêng của nhóm** (Drive/Zalo).
-   File chứa nội dung bài báo nên **không được đưa lên GitHub hay chia sẻ công khai**.
-2. **Cài môi trường** (một lần), từ thư mục gốc của repo:
-   ```bash
-   python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-   ```
-3. **Mở app**:
-   ```bash
-   NEWS_DB=/đường/dẫn/label_package.db GOLD_DIR=labels/gold .venv/bin/streamlit run app/label_app.py
-   ```
-   Trên Windows (PowerShell): `$env:NEWS_DB="..."; $env:GOLD_DIR="labels/gold"; .venv\Scripts\streamlit run app/label_app.py`
-4. **Nhập tên** ở thanh bên (ví dụ `Ngoc Anh`, app tự đổi thành `human:ngoc_anh`). Mỗi người dùng một tên cố định trong mọi buổi.
-5. **Gán nhãn cặp bài**: chọn hàng đợi `overlap` trước, xong rồi đến `slot:<số của bạn>`.
-   Đọc cả hai bài rồi chọn nhãn theo [annotation_guideline.md](annotation_guideline.md). Tóm tắt:
+1. **Nhận 2 file** của mình từ Ngọc Anh **qua kênh riêng của nhóm** (Drive/Zalo):
+   - `nhan_gold_<tên>.xlsx`: file để điền nhãn. Mở bằng Excel, Google Sheets, Numbers hoặc LibreOffice.
+   - `doc_bai_<tên>.html`: nội dung bài để đọc, mở bằng trình duyệt. Số "Cặp STT" và "Story S…" khớp với file Excel.
+
+   Hai file chứa nội dung bài báo nên **không được đưa lên GitHub hay chia sẻ công khai**. Không cần cài Python.
+2. **Sheet `Huong dan`**: đọc cách làm và định nghĩa nhãn. Không sửa ô B2 (tên người gán).
+3. **Sheet `Cap bai`**: mỗi dòng là một cặp, A đăng trước và B đăng sau. Chọn **NHÃN** ở cột B (dropdown) theo
+   [annotation_guideline.md](annotation_guideline.md). Tóm tắt:
    - `verbatim` / `near` / `rewrite`: B được làm ra từ A (chép nguyên văn / chép có sửa / viết lại theo A);
    - `same_event`: cùng sự kiện nhưng đưa tin độc lập;
-   - `unrelated`: khác sự kiện;
-   - tick **"Nguồn chung (common source)"** nếu cả hai dường như cùng lấy từ một thông cáo, bản tin TTXVN hay bài phát biểu.
-   Khi phân vân giữa `rewrite` và `same_event` thì chọn `same_event`.
-6. **Gán nhãn story**: chọn bài gốc, hoặc nguồn ngoài `EXT:<nguồn>`, hoặc `unclear` nếu các bài đưa tin độc lập.
-7. **Không trao đổi đáp án** với nhau trong lúc gán, nhất là ở hàng đợi `overlap`, vì cần đo độ đồng thuận độc lập.
-8. **Gửi lại** file `label_package.db` đã gán, đổi tên thành `label_package_<tên>.db`, qua kênh riêng.
+   - `unrelated`: khác sự kiện.
+
+   Nếu cả hai dường như cùng lấy từ một thông cáo, bản tin TTXVN hay bài phát biểu, chọn `có` ở cột
+   **Nguồn chung** và ghi tên nguồn (ttxvn, chinhphu, bo-y-te…). Khi phân vân giữa `rewrite` và `same_event` thì chọn `same_event`.
+   Các dòng đầu là phần chung (overlap, cả 4 người cùng gán), sau đó là phần riêng của mình.
+4. **Sheet `Story`**: mỗi story bắt đầu bằng một dòng xanh, các bài bên dưới xếp theo thời gian đăng và được đánh số.
+   Ở dòng xanh, chọn **NGUỒN GỐC**: số thứ tự của bài gốc, hoặc `EXT:<nguồn>` nếu mọi bài lấy từ nguồn ngoài, hoặc
+   `unclear` nếu các bài đưa tin độc lập. Nguồn ngoài không có trong dropdown thì ghi vào cột **EXT khác** (ví dụ `EXT:bocongan`).
+5. **Chỉ điền các ô màu vàng.** Không xoá, đổi tên hay sắp xếp lại cột/dòng (các cột `pair_id`, `story_id`, `Link` dùng để ghép nhãn).
+6. **Không trao đổi đáp án** với nhau trong lúc gán, nhất là phần overlap, vì cần đo độ đồng thuận độc lập.
+7. **Gửi lại** chính file `nhan_gold_<tên>.xlsx` qua kênh riêng. Dùng Google Sheets thì tải về bằng
+   *File → Tải xuống → Microsoft Excel (.xlsx)*.
+
+Cách cũ vẫn dùng được nếu ai muốn: app Streamlit với file `label_package.db`
+(`NEWS_DB=<file .db> GOLD_DIR=labels/gold .venv/bin/streamlit run app/label_app.py`), rồi gửi lại file `.db`.
 
 ## Người giữ database chính
 
 ```bash
 python analysis/sample_gold.py                                   # 300 cặp + 80 story -> data/gold/
 python analysis/label_package.py make                            # -> data/gold/label_package.db, cập nhật snapshot story
-# ... nhận lại file của 4 người vào data/gold/returned/ ...
+python analysis/label_sheet.py make --annotator 1=ngoc_anh 2=mai_duong 3=thuy_linh 4=gia_bao   # -> data/gold/to_send/
+# ... nhận lại file Excel của 4 người vào data/gold/returned/, chuyển từng file sang .db ...
+for f in data/gold/returned/*.xlsx; do python analysis/label_sheet.py to-db "$f"; done   # in ra ô còn trống/sai
 python analysis/label_package.py import data/gold/returned/*.db --dry-run
 python analysis/label_package.py import data/gold/returned/*.db
 python analysis/agreement.py report                              # κ giữa người–người và người–LLM
