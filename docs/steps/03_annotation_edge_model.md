@@ -41,7 +41,7 @@ or an external source (`EXT:ttxvn`, `EXT:reuters`, a ministry, …).
 |---|---|---|---|
 | Phase A human labels | `human:legacy` | 194 pairs (5 of 199 unmatched) | real human labels, but not blind (annotators saw overlap scores) |
 | LLM annotators | `agent:*` (4 annotators) | 320 judgements on 200 pairs (40 shared) | **provisional**, used for development only |
-| LLM annotators | `agent:*` (2 annotators) | 28 story origins | provisional |
+| LLM annotators | `agent:*` (2 annotators) | 27 story origins (28 before one story split) | provisional |
 
 Agreement between LLM annotators is very high (κ 0.94–1.0). We read this as one model agreeing with
 itself, not as evidence of label quality. **Blind human gold labels (≥ 300 pairs, 80 stories) are
@@ -63,18 +63,22 @@ p_derived = P(same story | all features)  ×  P(text reuse | containment, shared
 
 | part | model | training labels | 5-fold CV AUC |
 |---|---|---|---|
-| P(same story) | logistic regression, 11 features | LLM annotators (label ≠ unrelated), n = 200 | 0.918 (cosine alone 0.903) |
+| P(same story) | logistic regression, 11 features | LLM annotators (label ≠ unrelated), n = 200 | 0.918 (cosine alone 0.901) |
 | P(text reuse) | logistic regression on `cont_dst_in_src`, `log(1+shared_sents)` | `human:legacy` derived, n = 193, 25 positive | 0.974 (optimistic: the annotators saw overlap scores) |
 
 The largest coefficients for P(same story) are TF-IDF cosine (+2.26), quote overlap (+1.06) and
-log delay (−0.59). Across 26,815 pairs, **10,155 have p_derived ≥ 0.5** (median 0.18; 75th percentile 0.87).
+log delay (−0.59). Across the 40,566 pairs of the final crawl, **14,807 have p_derived ≥ 0.5** (median 0.15;
+75th percentile 0.84).
 
 ## 3.5 Story ids and label remapping (D11)
 
 `make_pairs_v2.py` rebuilds stories on every run, so a story id can point to a different article set.
 Story labels are tied to a membership snapshot taken at export time (`data/gold_agent/stories_snapshot.csv`).
 After each rerun, `remap_story_labels.py` moves every label to the new story with the largest
-article overlap (Jaccard ≥ 0.5). A dry run on the current data found a match for all 59 sampled stories that still exist (one of the 60 had already vanished).
+article overlap (Jaccard ≥ 0.5). In practice: one of the 60 sampled stories had vanished before the first remap; adding the rest of Dân Trí
+split two more below Jaccard 0.5 (one labelled story was lost, 27 remain); the final VOV rerun matched all 57.
+`remap_story_labels.py` keeps `EXT:` and `unclear` labels and drops an article-URL label only if that article
+is no longer in the matched story.
 
 ## Usage
 

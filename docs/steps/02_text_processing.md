@@ -1,6 +1,6 @@
 # Step 2 — Text processing: credits, duplicates, candidate pairs, stories
 
-Goal: turn ~44k raw articles into (a) explicit source credits, (b) candidate article pairs with
+Goal: turn ~51k raw articles into (a) explicit source credits, (b) candidate article pairs with
 text-reuse features, and (c) *stories* — groups of articles about the same event across outlets.
 Steps 3–4 build everything on these three tables.
 
@@ -26,8 +26,8 @@ Finds explicit attributions such as "Theo TTXVN", "(Theo Reuters)", "Hà Nội (
 - The end-of-article `tail` collected in Step 1 is scanned too — that is where most wire credits are.
 - Each credit becomes a possible origin node `EXT:<id>` in the propagation trees (Step 4).
 
-Result: 18,670 credits in 12,578 articles. Top text credits: TTXVN 4,684 · Reuters 1,179 · AFP 608 ·
-AP 381 · Tiền Phong 373 · CNN 291. **Domestic outlets almost never credit each other (77 outlet credits)**,
+Result: 19,946 credits in 13,493 articles. Top text credits: TTXVN 4,705 · Reuters 1,308 · AFP 624 ·
+AP 404 · Tiền Phong 380 · CNN 300. **Domestic outlets almost never credit each other (93 outlet credits)**,
 so copy edges between outlets must come from text evidence, not from credits.
 
 ## 2.2 Same-outlet duplicates — `clean_dedup.py`
@@ -36,8 +36,8 @@ MinHash LSH (128 permutations, 5-word shingles on boilerplate-cleaned bodies), v
 shingle sets: Jaccard ≥ 0.9 within the same outlet and 7 days → later copies get `is_dup=1`.
 Cross-outlet near-identical pairs are only reported — they are the signal we study.
 
-Result: 404 same-outlet duplicates (313 at VietNamNet: same story under two sections); 455 cross-outlet
-near-identical pairs (VietnamPlus → VTV 197).
+Result: 405 same-outlet duplicates (most at VietNamNet: the same story under two sections); 617 cross-outlet
+near-identical pairs (VietnamPlus → VTV 197, VietnamPlus → Dân Trí 84).
 
 ## 2.3 Candidate pairs and features — `make_pairs_v2.py`, `pair_features.py`
 
@@ -74,8 +74,8 @@ are split by raising both thresholds step by step.
 Story ids are **not** stable across reruns (components change when data is added). Labels on stories
 are therefore remapped by article overlap after each rerun — see Step 3 and [DECISIONS.md](../DECISIONS.md) D11.
 
-Result (current data): 26,815 pairs, 5,185 with containment ≥ 0.5; 3,444 multi-outlet stories
-covering 12,136 articles.
+Result (final crawl, 51,103 articles): 40,566 pairs, 7,101 with containment ≥ 0.5; 4,351 multi-outlet stories
+covering 16,042 articles (largest 47 articles; 360 digest articles excluded from story edges).
 
 ## Usage
 

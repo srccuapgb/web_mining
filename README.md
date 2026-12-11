@@ -19,12 +19,13 @@ with the simple "who published first" baseline, including when publish times are
 | Step | Content | Status |
 |---|---|---|
 | 0 | Phase A prototype (RSS crawler, 199 labelled pairs, outlet graph) | Done (progress report, 23 Nov) |
-| 1 | Data collection: sitemap/listing backfill, 9 outlets, 4 weeks — [doc](docs/steps/01_data_collection.md) | Done for 7/9 outlets; Dân Trí, VOV still crawling |
-| 2 | Text processing: credits, dedup, candidate pairs, stories — [doc](docs/steps/02_text_processing.md) | Done (rerun when crawl finishes) |
+| 1 | Data collection: sitemap/listing backfill, 9 outlets, 4 weeks — [doc](docs/steps/01_data_collection.md) | Done: 51,508 articles, 9/9 outlets complete |
+| 2 | Text processing: credits, dedup, candidate pairs, stories — [doc](docs/steps/02_text_processing.md) | Done (final crawl) |
 | 3 | Annotation and edge model — [doc](docs/steps/03_annotation_edge_model.md) | Done with provisional labels; blind human gold pending |
 | 4 | Propagation trees, link analysis, cascades, noise experiment — [doc](docs/steps/04_graph_analysis.md) | Done; validated on synthetic data |
 | 5 | Dashboard and end-to-end pipeline — [doc](docs/steps/05_dashboard_pipeline.md) | Done |
-| 6 | Results — [RESULTS.md](docs/RESULTS.md), [decisions](docs/DECISIONS.md), [progress log](docs/PROGRESS.md) | Preliminary; final rerun after crawl + human gold labels |
+| 6 | Results — [RESULTS.md](docs/RESULTS.md), [decisions](docs/DECISIONS.md), [progress log](docs/PROGRESS.md) | Final crawl done; label-dependent numbers wait for the human gold set |
+| 7 | Blind human gold labels — [guide](docs/LABELLING.md) | **To do (team)** |
 
 ## Phase A (progress report, 23 Nov 2026)
 

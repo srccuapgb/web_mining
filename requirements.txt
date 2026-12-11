@@ -11,3 +11,5 @@ numpy
 scipy
 lxml
 pytest
+streamlit>=1.30
+pyvis>=0.3

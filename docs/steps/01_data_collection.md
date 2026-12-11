@@ -72,27 +72,33 @@ python analysis/import_legacy.py data/news.db                     # merge Phase 
 pytest tests/test_backfill.py                                     # 66 offline tests
 ```
 
-## Status (2026-12-10 23:30)
+## Final status (2026-12-11 20:00)
 
-| outlet | ok | empty | skipped | pending | total URLs |
+| outlet | ok | empty | skipped | error | total URLs |
 |---|---:|---:|---:|---:|---:|
 | thanhnien | 7,766 | 207 | 860 | 0 | 8,833 |
 | tuoitre | 7,681 | 24 | 757 | 0 | 8,462 |
+| dantri | 7,138 | 354 | 783 | 0 | 8,275 |
 | vietnamnet | 6,014 | 1 | 776 | 0 | 6,791 |
 | vnexpress | 5,404 | 51 | 338 | 0 | 5,793 |
 | vietnamplus | 5,279 | 293 | 636 | 0 | 6,208 |
 | znews | 4,339 | 14 | 287 | 0 | 4,640 |
-| vtv | 4,017 | 7 | 427 | 0 | 4,452 |
-| dantri | 2,521 | 135 | 0 | 5,619 | 8,275 |
-| vov | 829 | 0 | 0 | 3,056 | 3,887 |
+| vtv | 4,017 | 7 | 427 | 1 | 4,452 |
+| vov | 3,870 | 15 | 0 | 2 | 3,887 |
+| **total** | **51,508** | 966 | 4,864 | 3 | **57,341** |
 
-- 7 of 9 outlets are complete; Dân Trí and VOV are still crawling at their slow, polite rate.
-  All later steps are re-runnable, so they are added when the crawl finishes.
-- Publish time comes from page meta tags for 100% of fetched rows (95% for Dân Trí; the rest are `empty`).
+- All 9 outlets are complete; nothing is pending. Only 3 URLs failed after 3 attempts.
+- Dân Trí and VOV finished last: Dân Trí was slowed to a 5 s delay after throttling (D8), and VOV runs at its
+  robots.txt delay of 20 s (D6, ~175 articles per hour).
+- Publish time comes from page meta tags for 100% of `ok` rows. `empty` = page without a usable article body
+  (live blogs, photo or video pages that the URL filter did not catch).
 - `skipped` = publish time outside the period (sitemaps also list older articles that were updated).
+  VOV has none: every VOV URL kept by the sitemap filter had a publish time inside the period.
+- Incidents: the Mac went to sleep twice on battery power (network calls failed, the crawl resumed after
+  waking), and one VOV worker stopped on a database lock held by the analysis pipeline. Fetch workers now
+  retry locked writes; `fetch` is resumable, so nothing was lost.
 
 ## Known limitations
 
-- Dân Trí and VOV may end up partially covered; results report coverage per outlet.
 - Sections differ per outlet (VOV is restricted to 5 sections), so per-outlet counts are not directly comparable.
 - `owner_group` values in `config/outlets.yaml` marked `# verify` need a human check.

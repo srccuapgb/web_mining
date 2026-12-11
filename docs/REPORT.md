@@ -2,21 +2,22 @@
 
 IT4868E Web Mining, semester 20261 — Group 10 — final report (draft)
 
-> Numbers marked ⟨prelim⟩ come from the data available on 2026-12-10 (Dân Trí and VOV partially crawled,
-> provisional labels). They are refreshed by `scripts/run_pipeline.sh`; the current values are in [RESULTS.md](RESULTS.md).
+> Corpus and network numbers come from the complete crawl (2026-12-11). Numbers marked ⟨prov⟩ depend on
+> provisional labels (LLM annotators, non-blind Phase A labels) and will be recomputed on the blind human gold set
+> ([LABELLING.md](LABELLING.md)). Full tables: [RESULTS.md](RESULTS.md).
 
 ## Abstract
 
 Vietnamese online outlets reuse a lot of text from the national wire (TTXVN), official releases and each other,
 but credits are inconsistent and articles appear within minutes of each other. "Who published first" is therefore
-a weak answer to "where did this story come from". We crawl four weeks of nine major outlets (~44k articles),
+a weak answer to "where did this story come from". We crawl four weeks of nine major outlets (51k articles),
 detect cross-outlet text reuse with shingling and containment features, and turn explicit credits into external
 source nodes. For each multi-outlet story we reconstruct a propagation tree as a maximum spanning arborescence.
 The trees are aggregated into an outlet-level citation graph and analysed with PageRank, HITS, prestige measures,
 community detection and cascade statistics. On synthetic data with known trees, the arborescence with a time
 tolerance keeps 0.81 origin accuracy under 60-minute timestamp noise, against 0.39 for "first published".
 On real data, TTXVN is the main origin and VietnamPlus the main hub, and text propagation between domestic outlets
-is almost never credited ⟨prelim⟩.
+is almost never credited.
 
 ## 1. Introduction
 
@@ -64,7 +65,7 @@ per-story arborescences with external source nodes; (4) an outlet-level link ana
 | discovery | sitemaps (8 outlets); VnExpress category listing pages |
 | publish time | page meta tags (`article:published_time`, JSON-LD); sitemap `lastmod` not used |
 | extraction | trafilatura; end-of-article tail kept for credits |
-| size | ~57k candidate URLs, 43.9k articles ⟨prelim⟩ |
+| size | 57,341 URLs; 51,508 articles with text (51,103 after removing same-outlet duplicates) |
 
 Crawling respects robots.txt (VOV: 20 s crawl delay, 5 core sections), uses one sequential worker per site and a
 non-personal research User-Agent. When Dân Trí started timing out we slowed down to 5 s instead of retrying harder.
@@ -126,28 +127,29 @@ Details: [Step 4](steps/04_graph_analysis.md).
 
 ## 6. Results
 
-See [RESULTS.md](RESULTS.md) for full tables and figures. Summary ⟨prelim⟩:
+See [RESULTS.md](RESULTS.md) for full tables and figures. Summary:
 
-- **RQ1.** P(same story): CV AUC 0.918 (cosine alone 0.903). P(text reuse): CV AUC 0.974 on human labels.
-  10,155 of 26,815 candidate pairs have p ≥ 0.5.
+- **RQ1** ⟨prov⟩. P(same story): CV AUC 0.918 (cosine alone 0.901). P(text reuse): CV AUC 0.974 on human labels.
+  14,807 of 40,566 candidate pairs have p ≥ 0.5.
 - **RQ2.** Synthetic data: Acc@1 0.93 → 0.81 (arborescence + tolerance) vs 0.67 → 0.39 (first published) from
-  σ = 0 to 60 min. Real data (n = 28, provisional labels): arborescence 0.43 → 0.38 vs first published + credits
-  0.29 → 0.23; the CIs overlap.
-- **RQ3.** Two communities: wire + state broadcasters {VietnamPlus, VTV, VOV} vs newspapers. Ownership comparison
-  is pending harmonised owner groups.
-- **RQ4.** Stories from external sources are larger (4.4 vs 3.2 articles), deeper (1.8 vs 0.7) and more credited
-  (70% vs 21% of edges). The median time to the 3rd outlet is 3.5 h.
-- **Outlets.** TTXVN has the highest PageRank and authority; VietnamPlus is the main hub. Between domestic
-  outlets, the Credit Deficit Index is ≈ 1.0 for all of them.
+  σ = 0 to 60 min. Real data ⟨prov⟩ (n = 27): arborescence 0.41 → 0.35 vs first published + credits
+  0.22 → 0.17 and PageRank 0.26 → 0.19; the CIs overlap.
+- **RQ3.** Two communities (Louvain, modularity 0.09): wire + state broadcasters {VietnamPlus, VTV, VOV} vs
+  newspapers. Ownership comparison is pending harmonised owner groups.
+- **RQ4.** Stories from external sources are larger (4.7 vs 3.4 articles), deeper (1.8 vs 0.7) and more credited
+  (69% vs 20% of edges) than stories started by an outlet. The median time to the 3rd outlet is 3.7 h.
+- **Outlets.** TTXVN has the highest PageRank and authority; VietnamPlus is the main hub (1,504 credited wire
+  edges in, uncredited flows out to VTV 429 and VOV 265). Dân Trí is the most "original" newspaper by PageRank.
+  Between domestic outlets, the Credit Deficit Index is ≥ 0.97 for all of them.
 
 ## 7. Discussion and limitations
 
 1. **Unseen common sources.** When two outlets reuse an uncredited release, the earlier one looks like the
-   origin. Only 12 of 28 labelled origins can be reached in the graph. Crawling government portals as extra
+   origin. Fewer than half of the labelled origins can be reached in the graph. Crawling government portals as extra
    nodes would reduce this.
 2. **Labels.** Same-model LLM annotators agree almost perfectly (κ 0.94–1.0), which says little about correctness.
    The Phase A human labels were not blind. A blind human gold set is required before the numbers become claims.
-3. **Coverage.** VOV is limited to 5 sections; crawl politeness slowed Dân Trí and VOV.
+3. **Coverage.** VOV is limited to 5 sections (robots.txt crawl delay); video, photo and long-form pages are excluded.
 4. **Small outlet graph.** With 9 outlets, rank correlations and community comparisons are descriptive.
 5. **Graph neural networks** (course L03-3) are not used: the outlet graph is too small, and per-story trees
    have little feature signal beyond what the edge model already uses.

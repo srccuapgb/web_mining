@@ -1,63 +1,70 @@
-# Results (preliminary, 2026-12-10)
+# Results (final crawl, 2026-12-11)
 
-> **Status.** These numbers come from the data collected so far: 7 of 9 outlets are complete; Dân Trí
-> (~2.5k of 8.3k articles) and VOV (~0.8k of 3.9k) are still crawling. Labels are **provisional**
-> (LLM annotators + non-blind Phase A labels). All numbers will be recomputed with
-> `scripts/run_pipeline.sh` when the crawl finishes and blind human gold labels exist.
+> **Status.** All 9 outlets are fully crawled for 2026-11-09 … 12-07. The **labels are still provisional**:
+> LLM annotators and non-blind Phase A labels. Numbers that depend on labels (edge-model AUC, origin accuracy)
+> will be recomputed once the blind human gold set exists ([LABELLING.md](LABELLING.md)). Corpus and
+> network statistics below do not depend on those labels, except through `p_derived`.
 > Article texts are not published; this page contains aggregate statistics only.
 
 ## Data
 
 | | value |
 |---|---|
-| articles (ok, 2026-11-09 … 12-07) | 43,878 (404 same-outlet duplicates removed) |
-| explicit source credits | 18,670 in 12,578 articles (TTXVN 4,684 · Reuters 1,179 · AFP 608) |
-| credits between domestic outlets | 77 |
-| candidate pairs | 26,815 (5,185 with containment ≥ 0.5) |
-| pairs with p_derived ≥ 0.5 | 10,155 |
-| multi-outlet stories | 3,444 (12,136 articles) |
-| tree edges | 13,940: ROOT 7,616 · article→article 3,902 · EXT→article 2,422 |
+| articles with text (2026-11-09 … 12-07) | 51,508; 51,103 after removing 405 same-outlet duplicates |
+| per outlet | Thanh Niên 7,759 · Tuổi Trẻ 7,676 · Dân Trí 7,138 · VietNamNet 5,701 · VnExpress 5,404 · VietnamPlus 5,207 · Znews 4,337 · VTV 4,012 · VOV 3,869 |
+| explicit source credits | 19,946 in 13,493 articles (TTXVN 4,705 · Reuters 1,308 · AFP 624 · AP 404 · Tiền Phong 380) |
+| credits between crawled domestic outlets | 93 |
+| cross-outlet near-identical pairs (Jaccard ≥ 0.9) | 617 (VietnamPlus → VTV 197, VietnamPlus → Dân Trí 84) |
+| candidate pairs | 40,566 (7,101 with containment ≥ 0.5) |
+| pairs with p_derived ≥ 0.5 | 14,807 (median p 0.15, 75th percentile 0.84) |
+| multi-outlet stories | 4,351 (16,042 articles; largest 47 articles) |
+| tree edges | 18,216: ROOT 9,966 · article → article 5,426 · EXT → article 2,824 |
 
 ## RQ1 — Text reuse vs independent coverage (edge model)
 
 | model | labels | 5-fold CV AUC | baseline |
 |---|---|---:|---|
-| P(same story) | 200 LLM-annotator pairs | 0.918 | cosine alone 0.903 |
+| P(same story) | 200 LLM-annotator pairs | 0.918 | cosine alone 0.901 |
 | P(text reuse) | 193 human:legacy pairs (25 derived) | 0.974 | containment alone 0.978 (optimistic, not blind) |
 
-10,155 of 26,815 pairs have p_derived ≥ 0.5. Details and the D9/D10 reasoning: [Step 3](steps/03_annotation_edge_model.md).
+The training labels did not change since 10 Dec, so the models are the same. Details and the D9/D10
+reasoning: [Step 3](steps/03_annotation_edge_model.md).
 
 ## Outlets — where does the text come from? (link analysis)
 
 ![core outlet network](figures/outlet_network_core.png)
 
-| node | PageRank (originality) | HITS authority | HITS hub | first-share | credit rate as copier | Credit Deficit Index |
-|---|---:|---:|---:|---:|---:|---:|
-| EXT:ttxvn | **0.068** | **0.77** | 0.00 | – | – | – |
-| vietnamplus | 0.061 | 0.03 | **0.79** | 0.55 | 0.86 | 0.96 |
-| tuoitre | 0.037 | 0.03 | 0.05 | 0.38 | 0.20 | 1.00 |
-| thanhnien | 0.033 | 0.03 | 0.04 | 0.37 | 0.16 | 1.00 |
-| vietnamnet | 0.033 | 0.03 | 0.02 | 0.31 | 0.16 | 1.00 |
-| vtv | 0.027 | 0.03 | 0.05 | 0.13 | 0.12 | 1.00 |
-| znews | 0.026 | 0.01 | 0.02 | 0.20 | 0.68 | 1.00 |
-| dantri\* | 0.024 | 0.02 | 0.01 | 0.32 | 0.08 | 1.00 |
-| vov\* | 0.021 | 0.02 | 0.01 | 0.27 | 0.04 | 1.00 |
-| vnexpress | 0.019 | 0.01 | 0.01 | 0.35 | 0.30 | 1.00 |
+| node | PageRank (originality) | HITS authority | HITS hub | first-share | Borda | credit rate as copier | Credit Deficit Index |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| EXT:ttxvn | **0.058** | **0.74** | 0.00 | – | – | – | – |
+| vietnamplus | 0.051 | 0.03 | **0.76** | 0.53 | 0.69 | 0.86 | 0.97 |
+| dantri | 0.040 | 0.04 | 0.03 | 0.32 | 0.50 | 0.09 | 1.00 |
+| tuoitre | 0.035 | 0.03 | 0.05 | 0.36 | 0.54 | 0.20 | 1.00 |
+| thanhnien | 0.030 | 0.03 | 0.04 | 0.36 | 0.54 | 0.15 | 1.00 |
+| vietnamnet | 0.030 | 0.03 | 0.03 | 0.29 | 0.49 | 0.18 | 0.98 |
+| vov | 0.027 | 0.04 | 0.02 | 0.27 | 0.46 | 0.15 | 1.00 |
+| vtv | 0.024 | 0.03 | 0.05 | 0.12 | 0.24 | 0.12 | 1.00 |
+| znews | 0.023 | 0.01 | 0.02 | 0.20 | 0.40 | 0.67 | 1.00 |
+| vnexpress | 0.018 | 0.01 | 0.01 | 0.34 | 0.54 | 0.30 | 1.00 |
 
-\* partially crawled. Credit rate = share of an outlet's incoming tree edges where it credits the parent
-(mostly wire credits). CDI = share of edges *from* the outlet whose child does not credit it.
+Credit rate = share of an outlet's incoming tree edges where it credits the parent (mostly wire credits).
+CDI = share of propagation edges *from* the outlet whose child does not credit it.
 
 Findings:
 - **The national wire (TTXVN) is the main origin**, and **VietnamPlus is the hub**. VietnamPlus republishes
-  the wire (1,417 credited TTXVN → VietnamPlus edges), and its text then propagates to other outlets.
-- **Text propagation between domestic outlets is almost never credited** (CDI ≈ 1.0 for every outlet).
-  The largest flows are VietnamPlus → VTV (463), VietnamPlus → VOV (172), Thanh Niên ⇄ Tuổi Trẻ (168/167),
-  VietNamNet → Tuổi Trẻ (152). Part of this is probably shared uncredited wire or press-release text
-  (see limitations), so we describe these flows as *text propagation*, not copying.
-- Znews credits Tiền Phong 201 times (EXT:tienphong → znews). This may reflect an ownership or content
+  the wire (1,504 credited TTXVN → VietnamPlus edges), and its text then propagates to other outlets:
+  VTV (429), VOV (265) and Dân Trí (188), none of them credited.
+- **Text propagation between domestic outlets is almost never credited** (CDI ≥ 0.97 for every outlet).
+  The largest flows among newspapers form a dense, two-way cluster: Dân Trí → VietNamNet 206,
+  Tuổi Trẻ ⇄ Dân Trí 198/191, Dân Trí → Thanh Niên 157, Thanh Niên ⇄ Tuổi Trẻ 154/153. Part of this is
+  probably shared uncredited wire or press-release text (see limitations), so we describe these flows
+  as *text propagation*, not copying.
+- With the complete crawl, **Dân Trí is the most "original" newspaper by PageRank (0.040) and authority**,
+  even though it publishes first less often than Tuổi Trẻ, Thanh Niên or VnExpress.
+- Znews credits Tiền Phong 218 times (EXT:tienphong → znews). This may reflect an ownership or content
   partnership; it still needs checking.
-- The link-analysis rankings disagree with "who publishes first": Kendall τ(PageRank, first-share) = 0.39,
-  τ(PageRank, Borda) = 0.28 (n = 9, not significant).
+- PageRank and "who publishes first" are related but not the same: Kendall τ(PageRank, first-share) = 0.56
+  (p = 0.04), τ(PageRank, Borda) = 0.50 (p = 0.08), n = 9.
 
 ## RQ2 — Origin identification and timestamp noise
 
@@ -66,31 +73,36 @@ Findings:
 **Synthetic data with known truth** (150 stories, 20 repetitions): see [Step 4](steps/04_graph_analysis.md#45-validation-on-synthetic-data--synth_datapy).
 Arborescence with time tolerance keeps Acc@1 at 0.81 under σ = 60 min. "First published" falls from 0.67 to 0.39.
 
-**Real data** (n = 28 story-origin labels from LLM annotators; 95% bootstrap CI):
+**Real data** (n = 27 story-origin labels from LLM annotators, 20 noise repetitions, 95% bootstrap CI):
 
 | method | Acc@1, σ = 0 | Acc@1, σ = 60 min | MRR, σ = 0 |
 |---|---:|---:|---:|
 | first published | 0.04 | 0.02 | 0.08 |
-| first published + credits | 0.29 [0.14, 0.43] | 0.23 | 0.30 |
-| PageRank (story graph) | 0.32 [0.14, 0.50] | 0.24 | 0.36 |
-| HITS authority | 0.11 | 0.09 | 0.16 |
-| **arborescence** | **0.43** [0.25, 0.61] | **0.38** | 0.43 |
+| first published + credits | 0.22 [0.07, 0.41] | 0.17 | 0.24 |
+| PageRank (story graph) | 0.26 [0.11, 0.41] | 0.19 | 0.31 |
+| HITS authority | 0.07 | 0.06 | 0.13 |
+| **arborescence** | **0.41** [0.22, 0.59] | **0.35** | 0.41 |
 
-The direction matches the synthetic results, but the confidence intervals overlap, so this is not
-yet a result. Almost all labelled origins are external sources, which "first published" can never
-pick. The fair baseline is therefore "first published + credits". Only 12 of the 28 labelled origins can
-be reached in the graph at all: uncredited official releases have no node.
+The ranking of methods matches the synthetic results. Under σ = 60 min the arborescence keeps the largest
+share of its accuracy (−15%, vs −22% for first + credits and −28% for PageRank). The confidence intervals still overlap,
+so this is a direction, not a result. Almost all labelled origins are external sources, which "first
+published" can never pick; the fair baseline is "first published + credits". Fewer than half of the
+labelled origins can be reached in the graph at all, because uncredited official releases have no node.
+Fitting the tree parameters on 13 labelled stories did not beat the defaults on the other 14 (0.21 vs 0.29),
+so the defaults are used.
 
 ## RQ3 — Are there propagation communities?
 
 | method | communities | modularity |
 |---|---:|---:|
-| Louvain | 2 | 0.11 |
-| Kernighan–Lin | 2 | 0.09 |
-| Girvan–Newman (best level) | 6 | 0.03 |
+| Louvain | 2 | 0.090 |
+| Kernighan–Lin | 2 | 0.073 |
+| Girvan–Newman (best level) | 5 | 0.035 |
 
-Louvain and Kernighan–Lin agree: **{VietnamPlus, VTV, VOV}**, the wire plus the state broadcasters,
-versus **{Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VnExpress, Znews}**, the newspapers.
+Louvain finds **{VietnamPlus, VTV, VOV}**, the wire plus the state broadcasters, versus
+**{Tuổi Trẻ, Thanh Niên, Dân Trí, VietNamNet, VnExpress, Znews}**, the newspapers. Kernighan–Lin
+(a forced bisection) puts VnExpress with the first group. Modularity is low: apart from the
+VietnamPlus → broadcaster flows, propagation is spread over all pairs of newspapers.
 We do not report NMI against ownership yet: every outlet currently has its own `owner_group` string,
 so the comparison is meaningless until owner groups are harmonised by a person.
 
@@ -100,15 +112,16 @@ so the comparison is meaningless until owner groups are harmonised by a person.
 
 | origin | stories | mean size | mean cascade | mean depth | structural virality | share credited | median time to 3rd outlet |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| outlet article | 2,482 | 3.2 | 1.9 | 0.7 | 1.17 | 0.21 | 3.7 h |
-| external source | 962 | 4.4 | 3.1 | 1.8 | 1.45 | 0.70 | 3.1 h |
-| all | 3,444 | 3.5 | 2.2 | 1.0 | 1.29 | 0.39 | 3.5 h |
+| outlet article | 3,278 | 3.4 | 2.0 | 0.7 | 1.19 | 0.20 | 3.9 h |
+| external source | 1,073 | 4.7 | 3.1 | 1.8 | 1.46 | 0.69 | 3.1 h |
+| all | 4,351 | 3.7 | 2.25 | 1.0 | 1.29 | 0.36 | 3.7 h |
 
 - Stories that start from an external source (mostly TTXVN) are larger, deeper and more "viral"
-  (less star-like) than stories started by an outlet. They also reach more outlets faster.
-- Median time from the first article to the 2nd / 3rd / 5th outlet: 2.6 h / 3.5 h / 5.1 h.
+  (less star-like) than stories started by an outlet. They also reach more outlets faster
+  (5th outlet after 3.6 h vs 5.5 h).
+- Median time from the first article to the 2nd / 3rd / 5th outlet: 2.6 h / 3.7 h / 4.8 h.
 - Outlet "accelerator" (descriptive): after VietNamNet or VOV publish, the next two outlets arrive
-  2.5× and 2.1× faster than usual at that position. Znews and Dân Trí are at or below 1×.
+  2.3× and 2.1× faster than usual at that position. Znews (1.05×) and VTV (0.92×) do not speed stories up.
 
 ## Limitations
 
@@ -117,7 +130,8 @@ so the comparison is meaningless until owner groups are harmonised by a person.
    origin. Edges therefore mean *text propagation*, not copying (D9).
 2. **Provisional labels.** The edge model and the origin evaluation use LLM-annotator labels plus
    non-blind Phase A labels. Blind human labels (≥ 300 pairs, 80 stories) are required for the final report.
-3. **Partial coverage** of Dân Trí and VOV (polite crawl rates); VOV is limited to 5 core sections.
+3. **Coverage.** VOV is limited to 5 core sections (robots.txt crawl delay of 20 s); other outlets cover all
+   text sections. Video, photo and long-form pages are excluded everywhere.
 4. **Small n at outlet level** (9 outlets): rank correlations and community comparisons are descriptive.
 
 ## Reproduce

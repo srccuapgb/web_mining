@@ -29,7 +29,7 @@ ORIGIN_ANNOTATORS="human:*" bash scripts/run_pipeline.sh
 `human:*` once blind human labels exist. If `TREE_PARAMS` does not exist, `build_trees.py` uses its
 default parameters.
 
-On the current data (~44k articles, 26.8k pairs) the whole pipeline runs in a few minutes on a laptop.
+On the final data (51k articles, 40.6k pairs) the whole pipeline runs in about 7 minutes on a laptop.
 
 ## 5.2 Dashboard — `app/dashboard.py`
 

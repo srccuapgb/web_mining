@@ -101,3 +101,11 @@ All numbers are provisional: dantri (2.3k/8.3k) and vov (0.8k/3.9k) are still cr
   are now among the largest uncredited ones. Kendall τ(PageRank, first-share) = 0.61. Origin Acc@1 (n=27):
   arborescence 0.41 → 0.36 (σ = 0 → 60 min) vs first+credit 0.22 → 0.16. Communities unchanged
   ({vietnamplus, vtv, vov} vs newspapers). Full doc refresh after the VOV crawl.
+
+## Step 9 — final crawl and final rerun (2026-12-11 20:00)
+- VOV finished at 19:58: 3,870 ok, 15 empty, 2 errors. All 9 outlets complete: 51,508 articles with text (57,341 URLs).
+  The Mac slept on battery from ~17:00 to 19:54, which delayed the last ~25 VOV articles; nothing was lost.
+- Final pipeline (7 min): 51,103 non-duplicate articles; 40,566 pairs (14,807 with p_derived ≥ 0.5); 4,351 stories;
+  18,216 tree edges. Remap 57/57 stories. Results and docs (steps 1–3, RESULTS, REPORT, figures) updated.
+- Fixed remap_story_labels.py dropping `unclear` story labels; added analysis/label_package.py and docs/LABELLING.md
+  for the blind human gold set.
