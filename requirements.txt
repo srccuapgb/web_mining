@@ -5,3 +5,12 @@ pandas
 scikit-learn
 networkx
 matplotlib
+PyYAML>=6.0
+datasketch>=1.6
+numpy
+scipy
+lxml
+pytest
+streamlit>=1.30
+pyvis>=0.3
+openpyxl>=3.1

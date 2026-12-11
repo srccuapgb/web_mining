@@ -2,3 +2,11 @@ data/
 *.log
 .venv/
 __pycache__/
+
+# course material (lecturer copyright) and local artefacts
+slides/
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+.DS_Store

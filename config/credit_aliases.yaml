@@ -1,0 +1,404 @@
+# Source-credit alias dictionary. Used by analysis/extract_credits.py.
+#
+# Each entry: id -> {kind, name, aliases, aliases_cs}
+#   kind:       outlet   = one of the 9 crawled outlets (config/outlets.yaml ids)
+#               external = any other source (wire agency, foreign media, government portal,
+#                          domestic outlet we do not crawl). Graph node id: EXT:<id>.
+#   aliases:    matched case-insensitively, on word boundaries
+#   aliases_cs: matched case-sensitively (short acronyms, or names that are also common words,
+#               e.g. "AP", "Tuổi Trẻ" vs "tuổi trẻ", "Tiền Phong" vs "tiền phong")
+#   group:      optional free label (wire, foreign, gov, domestic) for reporting
+# Longest alias wins. Add new names here, never in code.
+
+# ---------------------------------------------------------------- crawled outlets (kind: outlet)
+tuoitre:
+  kind: outlet
+  name: Tuổi Trẻ
+  aliases: [Tuổi Trẻ Online, tuoitre.vn, Báo Tuổi Trẻ]
+  aliases_cs: [Tuổi Trẻ, TTO]
+thanhnien:
+  kind: outlet
+  name: Thanh Niên
+  aliases: [Báo Thanh Niên, thanhnien.vn, Thanh Niên Online]
+  aliases_cs: [Thanh Niên, Thanh niên]
+dantri:
+  kind: outlet
+  name: Dân trí
+  aliases: [Dân trí, Dân Trí, Báo Dân trí, dantri.com.vn]
+  aliases_cs: [DTiNews]
+vietnamnet:
+  kind: outlet
+  name: VietNamNet
+  aliases: [VietNamNet, Vietnamnet, Báo VietNamNet, vietnamnet.vn]
+  aliases_cs: [VNN]
+znews:
+  kind: outlet
+  name: Znews
+  aliases: [Znews, Zing News, Zingnews, Zing.vn, znews.vn, Tri Thức - Znews]
+  aliases_cs: [Zing]
+vtv:
+  kind: outlet
+  name: VTV
+  aliases: [Đài Truyền hình Việt Nam, VTV.vn, VTV Digital, VTV24, VTV1, VTV4, Truyền hình Việt Nam]
+  aliases_cs: [VTV]
+vov:
+  kind: outlet
+  name: VOV
+  aliases: [Đài Tiếng nói Việt Nam, Tiếng nói Việt Nam, VOV.vn, Báo điện tử VOV, VOV1, VOV2, VOV Giao thông]
+  aliases_cs: [VOV]
+vietnamplus:
+  kind: outlet
+  name: VietnamPlus
+  aliases: [VietnamPlus, Vietnam+, Báo điện tử VietnamPlus, vietnamplus.vn, Vietnam Plus]
+  aliases_cs: []
+vnexpress:
+  kind: outlet
+  name: VnExpress
+  aliases: [VnExpress, vnexpress.net, VnExpress International]
+  aliases_cs: [VNE]
+
+# ---------------------------------------------------------------- wire agencies
+ttxvn:
+  kind: external
+  group: wire
+  name: Thông tấn xã Việt Nam
+  aliases: [Thông tấn xã Việt Nam, TTXVN, Vietnam News Agency]
+  aliases_cs: [VNA]
+reuters:
+  kind: external
+  group: wire
+  name: Reuters
+  aliases: [Reuters, Hãng tin Reuters, Thomson Reuters]
+afp:
+  kind: external
+  group: wire
+  name: AFP
+  aliases: [AFP, Agence France-Presse, France-Presse, Thông tấn xã Pháp]
+ap:
+  kind: external
+  group: wire
+  name: AP
+  aliases: [Associated Press]
+  aliases_cs: [AP]
+xinhua:
+  kind: external
+  group: wire
+  name: Tân Hoa xã
+  aliases: [Tân Hoa xã, Tân Hoa Xã, Xinhua, THX]
+tass:
+  kind: external
+  group: wire
+  name: TASS
+  aliases: [TASS, Thông tấn xã Nga, ITAR-TASS]
+ria:
+  kind: external
+  group: wire
+  name: RIA Novosti
+  aliases: [RIA Novosti, Sputnik, Interfax]
+  aliases_cs: [RIA]
+yonhap:
+  kind: external
+  group: wire
+  name: Yonhap
+  aliases: [Yonhap, Thông tấn Yonhap]
+kyodo:
+  kind: external
+  group: wire
+  name: Kyodo
+  aliases: [Kyodo, Kyodo News]
+bernama:
+  kind: external
+  group: wire
+  name: Bernama
+  aliases: [Bernama]
+anadolu:
+  kind: external
+  group: wire
+  name: Anadolu
+  aliases: [Anadolu, Anadolu Agency]
+bloomberg:
+  kind: external
+  group: wire
+  name: Bloomberg
+  aliases: [Bloomberg]
+
+# ---------------------------------------------------------------- foreign media
+cnn:
+  kind: external
+  group: foreign
+  name: CNN
+  aliases: [CNN]
+bbc:
+  kind: external
+  group: foreign
+  name: BBC
+  aliases: [BBC]
+rt:
+  kind: external
+  group: foreign
+  name: RT
+  aliases: [Russia Today]
+  aliases_cs: [RT]
+nhk:
+  kind: external
+  group: foreign
+  name: NHK
+  aliases: [NHK]
+cnbc:
+  kind: external
+  group: foreign
+  name: CNBC
+  aliases: [CNBC]
+foxnews:
+  kind: external
+  group: foreign
+  name: Fox News
+  aliases: [Fox News, Fox News Digital, Fox Business]
+  aliases_cs: [Fox]
+nyt:
+  kind: external
+  group: foreign
+  name: The New York Times
+  aliases: [The New York Times, New York Times, NYT, Thời báo New York]
+wapo:
+  kind: external
+  group: foreign
+  name: The Washington Post
+  aliases: [The Washington Post, Washington Post, Bưu điện Washington]
+wsj:
+  kind: external
+  group: foreign
+  name: The Wall Street Journal
+  aliases: [The Wall Street Journal, Wall Street Journal, WSJ, Nhật báo Phố Wall]
+ft:
+  kind: external
+  group: foreign
+  name: Financial Times
+  aliases: [Financial Times, Thời báo Tài chính]
+  aliases_cs: [FT]
+guardian:
+  kind: external
+  group: foreign
+  name: The Guardian
+  aliases: [The Guardian, Guardian]
+independent:
+  kind: external
+  group: foreign
+  name: The Independent
+  aliases: [The Independent]
+forbes:
+  kind: external
+  group: foreign
+  name: Forbes
+  aliases: [Forbes]
+fortune:
+  kind: external
+  group: foreign
+  name: Fortune
+  aliases: [Fortune]
+businessinsider:
+  kind: external
+  group: foreign
+  name: Business Insider
+  aliases: [Business Insider, Insider]
+politico:
+  kind: external
+  group: foreign
+  name: Politico
+  aliases: [Politico]
+axios:
+  kind: external
+  group: foreign
+  name: Axios
+  aliases: [Axios]
+aljazeera:
+  kind: external
+  group: foreign
+  name: Al Jazeera
+  aliases: [Al Jazeera]
+dw:
+  kind: external
+  group: foreign
+  name: Deutsche Welle
+  aliases: [Deutsche Welle]
+  aliases_cs: [DW]
+france24:
+  kind: external
+  group: foreign
+  name: France 24
+  aliases: [France 24, France24]
+euronews:
+  kind: external
+  group: foreign
+  name: Euronews
+  aliases: [Euronews]
+skynews:
+  kind: external
+  group: foreign
+  name: Sky News
+  aliases: [Sky News]
+abc:
+  kind: external
+  group: foreign
+  name: ABC
+  aliases: [ABC News]
+  aliases_cs: [ABC]
+nikkei:
+  kind: external
+  group: foreign
+  name: Nikkei
+  aliases: [Nikkei, Nikkei Asia]
+japantoday:
+  kind: external
+  group: foreign
+  name: Japan Today
+  aliases: [Japan Today, Japan Times, The Japan Times]
+scmp:
+  kind: external
+  group: foreign
+  name: South China Morning Post
+  aliases: [South China Morning Post, SCMP, Bưu điện Hoa Nam Buổi sáng]
+globaltimes:
+  kind: external
+  group: foreign
+  name: Global Times
+  aliases: [Global Times, Thời báo Hoàn Cầu, Hoàn Cầu Thời báo]
+cctv:
+  kind: external
+  group: foreign
+  name: CCTV / CGTN
+  aliases: [CCTV, CGTN, Đài Truyền hình Trung ương Trung Quốc]
+straitstimes:
+  kind: external
+  group: foreign
+  name: The Straits Times
+  aliases: [The Straits Times, Straits Times]
+koreaherald:
+  kind: external
+  group: foreign
+  name: Korea Herald / Korea Times
+  aliases: [Korea Herald, The Korea Herald, Korea Times, The Korea Times, Korea JoongAng Daily, Chosun Ilbo]
+timesofisrael:
+  kind: external
+  group: foreign
+  name: The Times of Israel
+  aliases: [Times of Israel, The Times of Israel, Jerusalem Post, The Jerusalem Post]
+hurriyet:
+  kind: external
+  group: foreign
+  name: Hurriyet Daily News
+  aliases: [Hurriyet Daily, Hurriyet Daily News, Hurriyet]
+techcrunch:
+  kind: external
+  group: foreign
+  name: TechCrunch
+  aliases: [TechCrunch]
+theverge:
+  kind: external
+  group: foreign
+  name: The Verge
+  aliases: [The Verge]
+newsweek:
+  kind: external
+  group: foreign
+  name: Newsweek / Time
+  aliases: [Newsweek, Time Magazine, tạp chí Time]
+
+# ---------------------------------------------------------------- government portals
+chinhphu:
+  kind: external
+  group: gov
+  name: Báo Điện tử Chính phủ
+  aliases: [Báo Điện tử Chính phủ, Báo điện tử Chính phủ, Báo Chính phủ, Cổng TTĐT Chính phủ,
+            Cổng Thông tin điện tử Chính phủ, chinhphu.vn, baochinhphu.vn, Cổng thông tin Chính phủ]
+  aliases_cs: [VGP]
+
+# ---------------------------------------------------------------- domestic outlets we do not crawl
+nld:
+  kind: external
+  group: domestic
+  name: Người Lao Động
+  aliases: [Người Lao Động, Người Lao động, nld.com.vn]
+  aliases_cs: [NLĐ]
+sggp:
+  kind: external
+  group: domestic
+  name: Sài Gòn Giải Phóng
+  aliases: [Sài Gòn Giải Phóng, SGGP]
+tienphong:
+  kind: external
+  group: domestic
+  name: Tiền Phong
+  aliases: [Báo Tiền Phong, tienphong.vn]
+  aliases_cs: [Tiền Phong]
+laodong:
+  kind: external
+  group: domestic
+  name: Lao Động
+  aliases: [Báo Lao Động, Báo Lao động, laodong.vn]
+nhandan:
+  kind: external
+  group: domestic
+  name: Nhân Dân
+  aliases: [Báo Nhân Dân, Báo Nhân dân, nhandan.vn]
+qdnd:
+  kind: external
+  group: domestic
+  name: Quân đội nhân dân
+  aliases: [Báo Quân đội nhân dân, Quân đội Nhân dân, QĐND, qdnd.vn]
+cand:
+  kind: external
+  group: domestic
+  name: Công an nhân dân
+  aliases: [Báo Công an nhân dân, Công an Nhân dân, CAND, cand.com.vn]
+plo:
+  kind: external
+  group: domestic
+  name: Pháp Luật TP.HCM
+  aliases: [Pháp Luật TP.HCM, Pháp luật TP.HCM, PLO]
+vtc:
+  kind: external
+  group: domestic
+  name: VTC News
+  aliases: [VTC News, VTC]
+kenh14:
+  kind: external
+  group: domestic
+  name: Kenh14
+  aliases: [Kenh14, Kênh 14, kenh14.vn]
+cafef:
+  kind: external
+  group: domestic
+  name: CafeF
+  aliases: [CafeF, CafeBiz]
+vneconomy:
+  kind: external
+  group: domestic
+  name: VnEconomy
+  aliases: [VnEconomy, Thời báo Kinh tế Việt Nam]
+baoquocte:
+  kind: external
+  group: domestic
+  name: Báo Thế giới và Việt Nam
+  aliases: [Báo Thế giới và Việt Nam, TG&VN, baoquocte.vn]
+congthuong:
+  kind: external
+  group: domestic
+  name: Báo Công Thương
+  aliases: [Báo Công Thương, Báo Công thương]
+giaoducthoidai:
+  kind: external
+  group: domestic
+  name: Giáo dục và Thời đại
+  aliases: [Giáo dục và Thời đại, Báo Giáo dục và Thời đại]
+hanoimoi:
+  kind: external
+  group: domestic
+  name: Hà Nội Mới
+  aliases: [Báo Hà Nội Mới, Hà Nội mới]
+  aliases_cs: [Hà Nội Mới]
+vietnamnews:
+  kind: external
+  group: domestic
+  name: Việt Nam News
+  aliases: [Việt Nam News, Vietnam News]

@@ -1,0 +1,178 @@
+# Outlets and crawl settings for Phase B.
+# Read by analysis/backfill_sitemap.py and analysis/import_legacy.py; the `outlets` list is
+# also written to the `outlets` table of data/news_v2.db (see docs/DATA_CONTRACT.md).
+#
+# Dates in `period` are Vietnam local dates (UTC+7), both ends inclusive.
+# owner_group: coarse ownership type used by link_analysis.py for NMI/ARI (decision D12):
+#   national_state_media | party_youth_press | ministry_press | association_press.
+# governing_body: the outlet's "cơ quan chủ quản" as shown by the outlet (checked 2026-12-11), for documentation.
+
+user_agent: "HUST-WebMining-StudentResearch/0.2 (+non-commercial research crawler)"
+delay_seconds: 1.5          # minimum gap between two requests to the same domain
+                            # (a larger robots.txt Crawl-delay always wins, e.g. vov.vn = 20 s)
+max_attempts: 3
+timeout_seconds: 30
+tz_offset_hours: 7
+period: {start: 2026-11-09, end: 2026-12-07}
+
+# Sitemap <lastmod> is NOT a publish time (it can be a later update). It is only used to pre-select
+# candidates: keep entries with lastmod in [start - before, end + after]; entries without lastmod are kept.
+lastmod_window_days: {before: 1, after: 40}
+
+# URLs whose path matches any of these are never queued (video, photo, podcast, long-form pages).
+skip_url_patterns:
+  - '/video/'
+  - '/videos/'
+  - '-video-'
+  - '/video-'
+  - '/media/'
+  - '/multimedia/'
+  - '/podcast/'
+  - '/podcasts/'
+  - '/emagazine/'
+  - '/e-magazine/'
+  - '/infographic/'
+  - '/infographics/'
+  - '/photo/'
+  - '/longform/'
+  - '/interactive/'
+
+# Discovery types:
+#   sitemap_template: expand `templates` for every month / 5-day bucket / day overlapping the period
+#                     (placeholders {yyyy} {m} {mm} {d} {dd} {a} {b}; buckets are 1-5,6-10,...,26-end).
+#   sitemap_index:    read `index`, keep child sitemaps whose URL matches `include` ({yyyy} {m} {mm} are
+#                     expanded for each month of the period) and not `exclude`.
+#                     `sorted_desc: true` = entries are sorted newest first, so the download stops as soon
+#                     as entries are older than the period (saves bandwidth on very large sitemaps).
+#   vnexpress_listing: VnExpress category listing pages (see the vnexpress entry).
+outlets:
+  # ---------------- crawled outlets ----------------
+  - id: tuoitre
+    name: "Tuổi Trẻ"
+    domain: tuoitre.vn
+    owner_group: "party_youth_press"
+    governing_body: "Cơ quan Báo và Phát thanh, Truyền hình TP.HCM"   # source: tuoitre.vn footer (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_template
+      per: bucket
+      templates: ["https://tuoitre.vn/StaticSitemaps/sitemaps-{yyyy}-{m}-{a}-{b}.xml"]
+      exclude_url: '^https://tuoitre\.vn/nld/'       # Nguoi Lao Dong pages hosted under tuoitre.vn
+
+  - id: thanhnien
+    name: "Thanh Niên"
+    domain: thanhnien.vn
+    owner_group: "party_youth_press"
+    governing_body: "Trung ương Đoàn TNCS Hồ Chí Minh"   # source: decision establishing the Central Youth Union agency lists Báo Thanh Niên (tienphong.vn); footer has no governing-body line (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_template
+      per: bucket
+      templates: ["https://thanhnien.vn/sitemaps/sitemaps-{yyyy}-{m}-{a}-{b}.xml"]
+
+  - id: dantri
+    name: "Dân Trí"
+    domain: dantri.com.vn
+    owner_group: "ministry_press"
+    governing_body: "Bộ Nội vụ"   # source: dantri.com.vn footer: "Cơ quan của Bộ Nội vụ" (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_template
+      per: month
+      templates: ["https://dantri.com.vn/sitemaps/article-{yyyy}-{mm}-01.xml"]
+
+  - id: vietnamnet
+    name: "VietNamNet"
+    domain: vietnamnet.vn
+    owner_group: "ministry_press"
+    governing_body: "Bộ Dân tộc và Tôn giáo"   # source: vietnamnet.vn footer (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_index
+      index: "https://vietnamnet.vn/sitemap.xml"
+      include: 'sitemap-article-{mm}-{yyyy}-\d+\.xml$'
+
+  - id: znews
+    name: "Znews (Tri thức - Znews)"
+    domain: znews.vn
+    owner_group: "association_press"
+    governing_body: "Hội Xuất bản Việt Nam"   # source: znews.vn footer (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_template
+      per: day
+      templates: ["https://znews.vn/sitemap/sitemap-article-{yyyy}{mm}{dd}.xml"]
+
+  - id: vtv
+    name: "VTV News"
+    domain: vtv.vn
+    owner_group: "national_state_media"
+    governing_body: "Đài Truyền hình Việt Nam"   # source: vtv.vn footer (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_template
+      per: bucket
+      templates: ["https://vtv.vn/sitemaps/sitemaps-{yyyy}-{m}-{a}-{b}.xml"]
+
+  - id: vov
+    name: "VOV (Báo điện tử Tiếng nói Việt Nam)"
+    domain: vov.vn
+    owner_group: "national_state_media"
+    governing_body: "Đài Tiếng nói Việt Nam"   # source: vov.vn footer (checked 2026-12-11)
+    kind: outlet
+    # robots.txt asks Crawl-delay: 20 -> about 4,300 article requests per day at most.
+    # VOV sitemaps are sorted by <lastmod>, which equals <news:publication_date> and the page's
+    # article:published_time (8/8 checked on 2026-12-10), so the pre-filter window is tight here to
+    # avoid spending 20 s per out-of-period page. The page meta still decides.
+    lastmod_window_days: {before: 0, after: 0}
+    discovery:
+      type: sitemap_index
+      index: "https://vov.vn/sitemap.xml"
+      # Lead decision (D6): Crawl-delay 20 s makes the full VOV crawl ~35 h, so only the 5 core
+      # news sections are collected (~26 h, run as a separate process).
+      include: '/sitemap-(chinh-tri|xa-hoi|kinh-te|the-gioi|phap-luat)\.xml$'
+      exclude: 'sitemap-(categories|videos|images|multimedia|podcast|bao-in|bao-xuan|cai-chinh)\.xml$'
+      sorted_desc: true
+
+  - id: vietnamplus
+    name: "VietnamPlus"
+    domain: www.vietnamplus.vn
+    owner_group: "national_state_media"
+    governing_body: "Thông tấn xã Việt Nam"   # source: vietnamplus.vn footer (checked 2026-12-11)
+    kind: outlet
+    discovery:
+      type: sitemap_template
+      per: month
+      templates: ["https://www.vietnamplus.vn/sitemaps/news-{yyyy}-{m}.xml"]
+
+  - id: vnexpress
+    name: "VnExpress"
+    domain: vnexpress.net
+    owner_group: "ministry_press"
+    governing_body: "Bộ Khoa học và Công nghệ"   # source: Decree 55/2025/NĐ-CP; vnexpress.net page metadata (checked 2026-12-11)
+    kind: outlet
+    # All VnExpress sitemaps redirect automated clients to the homepage; we do not work around that.
+    # Category listing pages (/<cat>-pN, max 20 pages of ~30 articles) are used instead. The
+    # "news by day" archive (archive_url) shows at most ~29 articles per category and day, so it is
+    # only used to calibrate the article-id window of the period.
+    discovery:
+      type: vnexpress_listing
+      max_pages: 20
+      archive_url: "https://vnexpress.net/category/day/cateid/{cateid}/fromdate/{t0}/todate/{t1}"
+      calibration_cateids: [1001005, 1001002, 1003159]   # thoi-su, the-gioi, kinh-doanh
+      id_margin_days: 2
+      categories: [thoi-su, the-gioi, kinh-doanh, khoa-hoc-cong-nghe, goc-nhin, bat-dong-san, suc-khoe,
+                   the-thao, giai-tri, phap-luat, giao-duc, doi-song, oto-xe-may, du-lich, y-kien, tam-su]
+
+  # ---------------- external sources (not crawled; referenced as EXT:<id>) ----------------
+  - {id: ttxvn, name: "Vietnam News Agency (TTXVN)", domain: vnanet.vn, owner_group: "Government of Vietnam", kind: wire}
+  - {id: chinhphu, name: "Báo Điện tử Chính phủ / Cổng TTĐT Chính phủ", domain: baochinhphu.vn, owner_group: "Government Office", kind: gov}
+  - {id: bocongan, name: "Bộ Công an (Ministry of Public Security)", domain: bocongan.gov.vn, owner_group: "Ministry of Public Security", kind: gov}
+  - {id: boyte, name: "Bộ Y tế (Ministry of Health)", domain: moh.gov.vn, owner_group: "Ministry of Health", kind: gov}
+  - {id: reuters, name: "Reuters", domain: reuters.com, owner_group: "Thomson Reuters", kind: foreign}
+  - {id: afp, name: "AFP", domain: afp.com, owner_group: "Agence France-Presse", kind: foreign}
+  - {id: ap, name: "Associated Press", domain: apnews.com, owner_group: "Associated Press (cooperative)", kind: foreign}
+  - {id: xinhua, name: "Xinhua", domain: xinhuanet.com, owner_group: "Xinhua News Agency (PRC state)", kind: foreign}
+  - {id: bloomberg, name: "Bloomberg", domain: bloomberg.com, owner_group: "Bloomberg L.P.", kind: foreign}
+  - {id: cnn, name: "CNN", domain: cnn.com, owner_group: "Warner Bros. Discovery", kind: foreign}
+  - {id: bbc, name: "BBC", domain: bbc.com, owner_group: "British Broadcasting Corporation", kind: foreign}
