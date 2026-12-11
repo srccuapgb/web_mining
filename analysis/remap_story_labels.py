@@ -2,7 +2,8 @@
 
 Each labelled story is matched to the new story with the largest article overlap, using the membership snapshot
 taken when the labels were made. A match needs Jaccard >= --min-jaccard; labels of unmatched stories are dropped
-(listed in the report). If the label is an article URL, the article must still be in the new story.
+(listed in the report). If the label is an article URL, the article must still be in the new story
+(EXT:<id> and 'unclear' labels need no check).
 
     python analysis/remap_story_labels.py --db data/news_v2.db --snapshot data/gold_agent/stories_snapshot.csv
 """
@@ -14,6 +15,27 @@ import pandas as pd
 
 sys.path.insert(0, os.path.dirname(__file__))
 import db as dbm  # noqa: E402
+
+
+def match_stories(snap, new, min_jaccard=0.5):
+    """Map each story of `snap` (story_id, url) to the story of `new` (story_id, url) with the largest
+    article overlap. Returns ({old_id: new_id or None}, report DataFrame)."""
+    new_of_url = new.drop_duplicates("url").set_index("url").story_id
+    new_members = new.groupby("story_id").url.apply(set)
+    mapping, report = {}, []
+    for sid, g in snap.groupby("story_id"):
+        old = set(g.url)
+        cand = new_of_url.reindex(list(old)).dropna().astype(int).value_counts()
+        best, jac = None, 0.0
+        for nsid in cand.index[:5]:
+            members = new_members[nsid]
+            j = len(old & members) / len(old | members)
+            if j > jac:
+                best, jac = int(nsid), j
+        ok = best is not None and jac >= min_jaccard
+        mapping[int(sid)] = best if ok else None
+        report.append(dict(old_story=int(sid), new_story=best, jaccard=round(jac, 3), matched=ok))
+    return mapping, pd.DataFrame(report, columns=["old_story", "new_story", "jaccard", "matched"])
 
 
 def main():
@@ -28,30 +50,16 @@ def main():
     snap = pd.read_csv(a.snapshot)
     new = pd.read_sql("SELECT story_id, url FROM stories", con)
     labels = pd.read_sql("SELECT rowid AS rid, story_id, annotator, origin FROM story_origin", con)
-    new_of_url = new.set_index("url").story_id
     new_members = new.groupby("story_id").url.apply(set)
 
-    mapping, report = {}, []
-    for sid, g in snap.groupby("story_id"):
-        old = set(g.url)
-        cand = new_of_url.reindex(list(old)).dropna().astype(int).value_counts()
-        best, jac = None, 0.0
-        for nsid in cand.index[:5]:
-            members = new_members[nsid]
-            j = len(old & members) / len(old | members)
-            if j > jac:
-                best, jac = int(nsid), j
-        ok = best is not None and jac >= a.min_jaccard
-        mapping[int(sid)] = best if ok else None
-        report.append(dict(old_story=int(sid), new_story=best, jaccard=round(jac, 3), matched=ok))
-    rep = pd.DataFrame(report)
+    mapping, rep = match_stories(snap, new, a.min_jaccard)
 
     updates, drops = [], []
     for r in labels.itertuples():
         if int(r.story_id) not in mapping:
             continue                                   # label not from this snapshot: leave untouched
         nsid = mapping[int(r.story_id)]
-        if nsid is None or (not r.origin.startswith("EXT:") and r.origin not in new_members.get(nsid, set())):
+        if nsid is None or (str(r.origin).startswith("http") and r.origin not in new_members.get(nsid, set())):
             drops.append(r.rid)
         elif nsid != r.story_id:
             updates.append((nsid, r.rid))
