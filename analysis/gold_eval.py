@@ -2,7 +2,8 @@
 
     python analysis/gold_eval.py --db data/news_v2.db --gold-dir data/gold --out data/results/gold_eval.json
 
-The edge model was trained on LLM-annotator and Phase A labels only, so this is a held-out test. Two targets:
+The edge model was trained on LLM-annotator and Phase A labels only. A few gold pairs also carry LLM labels, so scores are
+also given without them (`unseen_pairs`). Two targets:
   derived      gold label is verbatim / near / rewrite (B was made from A)
   propagation  derived, or same_event with a common source ticked by at least half of the voters (decision D9)
 The sample is stratified, so every score is given unweighted and weighted by the stratum weights
@@ -109,6 +110,8 @@ def main():
     hi = d[d.p_derived >= 0.5]
     res["p_ge_0.5"] = dict(n=len(hi), **{t: float(np.average(hi[t], weights=hi.weight))
                                          for t in ("derived", "propagation", "same_story")})
+    trained = set(pd.read_sql("SELECT pair_id FROM llm_labels UNION SELECT pair_id FROM labels "
+                              "WHERE annotator='human:legacy'", db).pair_id)
     res["edge_model"] = {}
     for t in ("derived", "propagation", "same_story"):
         y = d[t].to_numpy()
@@ -117,6 +120,10 @@ def main():
             s, thr = d[c].fillna(0).to_numpy(float), (0.5 if c in ("p_derived", "cont_dst_in_src") else None)
             block[c] = dict(unweighted=score_row(y, s, np.ones(len(y)), thr),
                             weighted=score_row(y, s, d.weight.to_numpy(float), thr))
+        u = ~d.pair_id.isin(trained).to_numpy()             # pairs the edge model never saw
+        block["unseen_pairs"] = dict(n=int(u.sum()), pos=int(y[u].sum()), **{
+            c: score_row(y[u], d[c].fillna(0).to_numpy(float)[u], np.ones(int(u.sum())),
+                         0.5 if c in ("p_derived", "cont_dst_in_src") else None) for c in SCORES})
         res["edge_model"][t] = block
         print(f"\n{t}: {block['pos']}/{block['n']} positive")
         print(pd.DataFrame({(c, k): {m: v for m, v in block[c][k].items() if m != 'auc_ci'}

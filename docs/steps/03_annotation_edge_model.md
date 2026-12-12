@@ -69,8 +69,8 @@ p_derived = P(same story | all features)  ×  P(text reuse | containment, shared
 | P(same story) | logistic regression, 11 features | LLM annotators (label ≠ unrelated), n = 200 | 0.918 (cosine alone 0.901) |
 | P(text reuse) | logistic regression on `cont_dst_in_src`, `log(1+shared_sents)` | `human:legacy` derived, n = 193, 25 positive | 0.974 (optimistic: the annotators saw overlap scores) |
 
-On the gold set (held out), `p_derived` reaches AUC 0.845 for text propagation and 0.830 for strict derivation, where
-containment alone is better (0.916). Full table: [RESULTS.md](../RESULTS.md).
+On the 279 gold pairs never seen in training, `p_derived` reaches AUC 0.841 for text propagation (cosine alone: 0.842) and
+0.829 for strict derivation, where containment alone is better (0.922). Full table: [RESULTS.md](../RESULTS.md).
 
 The largest coefficients for P(same story) are TF-IDF cosine (+2.26), quote overlap (+1.06) and
 log delay (−0.59). Across the 40,566 pairs of the final crawl, **14,807 have p_derived ≥ 0.5** (median 0.15;

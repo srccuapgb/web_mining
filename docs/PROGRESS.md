@@ -117,5 +117,5 @@ All numbers are provisional: dantri (2.3k/8.3k) and vov (0.8k/3.9k) are still cr
 - New: `analysis/gold_eval.py` (pipeline step 10), `config/origin_aliases.yaml`; `unclear` stories are no longer scored as errors;
   `ORIGIN_ANNOTATORS` defaults to `human:*`.
 - Full rerun: pairs, edges, trees and the outlet network are unchanged (gold labels are only used for testing).
-- Held-out edge model: AUC 0.845 for text propagation, 0.830 for strict derivation (containment 0.916). About 6% of candidate
+- Held-out edge model: AUC 0.841 for text propagation (cosine alone 0.842), 0.829 for strict derivation (containment 0.922), on 279 unseen pairs. About 6% of candidate
   pairs are derived. Origins: 37 of 80 stories unclear, 9 of the other 43 reachable; arborescence 0.16 → 0.17, PageRank 0.16 → 0.13.

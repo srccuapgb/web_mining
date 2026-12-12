@@ -120,7 +120,7 @@ Details: [Step 4](steps/04_graph_analysis.md).
 
 | component | ground truth | metrics |
 |---|---|---|
-| edge model | trained on LLM-assisted and Phase A labels; tested on the gold set (300 pairs, not used in training) | ROC-AUC with bootstrap 95% CI, precision, recall, F1 |
+| edge model | trained on LLM-assisted and Phase A labels; tested on the gold pairs never seen in training (279 of 300) | ROC-AUC with bootstrap 95% CI, precision, recall, F1 |
 | origin finding | gold story origins (80 stories); synthetic truth | Acc@1, MRR, bootstrap 95% CI |
 | robustness | Gaussian noise σ ∈ {0, 5, 15, 30, 60} min on publish times | Acc@1 vs σ |
 | communities | ownership groups | NMI, ARI, modularity |
@@ -138,8 +138,9 @@ and low for "derived" (0.30).
 
 See [RESULTS.md](RESULTS.md) for full tables and figures. Summary:
 
-- **RQ1.** Partly. On the gold set the edge model separates text propagation from independent coverage with AUC 0.845
-  (95% CI 0.80–0.89; cosine alone 0.838), precision 0.80 and recall 0.70 at p ≥ 0.5. It cannot tell *who* the text came from:
+- **RQ1.** Partly. On the gold set the edge model separates text propagation from independent coverage with AUC 0.841
+  (95% CI 0.79–0.88), precision 0.78 and recall 0.68 at p ≥ 0.5. This is no better than TF-IDF cosine alone (0.842), so
+  the two-factor design pays off in interpretation, not in accuracy. It cannot tell *who* the text came from:
   only 6% of candidate pairs (14% of those with p ≥ 0.5) are derived from the other article, and annotators themselves
   agree poorly on that (κ 0.30). 14,807 of 40,566 candidate pairs have p ≥ 0.5.
 - **RQ2.** Synthetic data: Acc@1 0.93 → 0.81 (arborescence + tolerance) vs 0.67 → 0.39 (first published) from

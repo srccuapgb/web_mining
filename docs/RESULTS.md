@@ -1,7 +1,7 @@
 # Results (final crawl 2026-12-11, gold labels 2026-12-13)
 
 > **Status.** All 9 outlets are fully crawled for 2026-11-09 … 12-07. The edge model and the origin methods are
-> evaluated on the team's gold set (300 pairs, 80 stories), which was not used for training.
+> evaluated on the team's gold set (300 pairs, 80 stories). Its labels were not used for training.
 > How independent the gold labels are, and what is still open about them: [Gold labels](#gold-labels) and D13.
 > Article texts are not published; this page contains aggregate statistics only.
 
@@ -50,19 +50,20 @@ unseen release or wire, the two cases look alike. On the 20 shared stories, pair
 So most shared text between outlets comes from a **common source**, not from one outlet reusing another. This supports
 reading an edge as text propagation, not copying (D9).
 
-**Held-out test of the edge model** (gold labels never used in training; 95% bootstrap CI, unweighted):
+**Held-out test of the edge model** (279 gold pairs; the 21 gold pairs that also carry LLM training labels are left out;
+95% bootstrap CI, unweighted):
 
-| target (positives of 300) | p_derived | containment alone | cosine alone |
+| target (positives of 279) | p_derived | containment alone | cosine alone |
 |---|---:|---:|---:|
-| text propagation (150) | **0.845** [0.80, 0.89] | 0.814 [0.76, 0.86] | 0.838 [0.79, 0.88] |
-| derived (24) | 0.830 [0.76, 0.90] | **0.916** [0.85, 0.96] | 0.810 [0.71, 0.89] |
-| same story (237) | 0.824 [0.77, 0.87] | 0.735 [0.67, 0.79] | **0.937** [0.90, 0.97] |
+| text propagation (136) | 0.841 [0.79, 0.88] | 0.813 [0.76, 0.86] | **0.842** [0.80, 0.89] |
+| derived (24) | 0.829 [0.76, 0.89] | **0.922** [0.86, 0.97] | 0.812 [0.72, 0.90] |
+| same story (221) | 0.820 [0.77, 0.87] | 0.737 [0.68, 0.80] | **0.936** [0.90, 0.97] |
 
-- p_derived is best for its own target, text propagation, but the margin over cosine is small and the CIs overlap.
-- At p ≥ 0.5, precision for text propagation is 0.80 and recall 0.70 (F1 0.75).
+- For its own target, text propagation, the two-factor model is **no better than TF-IDF cosine alone**. At p ≥ 0.5, its precision is 0.78
+  and its recall 0.68 (F1 0.73).
 - For strict derivation, plain containment is the better score. p_derived ≥ 0.5 must not be read as "copied".
-- The cross-validated AUCs on the training labels were higher: P(same story) 0.918 on 200 LLM-annotator pairs (21 of them
-  are also gold pairs), P(text reuse) 0.974 on 193 non-blind Phase A pairs. The held-out numbers above replace them.
+- The cross-validated AUCs on the training labels were higher: P(same story) 0.918 on 200 LLM-annotator pairs,
+  P(text reuse) 0.974 on 193 non-blind Phase A pairs. The held-out numbers above replace them.
 
 Reasoning for the two-factor model: [Step 3](steps/03_annotation_edge_model.md).
 
