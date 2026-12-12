@@ -118,6 +118,26 @@ Znews → Tiền Phong (218 tree edges, 373 credits): Znews republishes Tiền P
 ownership (Tiền Phong belongs to the Central Youth Union, Znews to the Vietnam Publishers Association). Znews
 republishes VTC News the same way (EXT:vtc → znews).
 
+**Re-check 2026-12-13.** No governing body and no owner_group changed.
+- **VnExpress: confirmed.** Decision 4297/QĐ-BKHCN of 2026-10-31, Art. 1: Báo VnExpress is a public press unit "trực thuộc
+  Bộ Khoa học và Công nghệ" ([text on luatvietnam.vn](https://luatvietnam.vn/co-cau-to-chuc/quyet-dinh-4297-qd-bkhcn-2026-quy-dinh-chuc-nang-nhiem-vu-quyen-han-va-co-cau-to-chuc-cua-bao-vnexpress-454241-d1.html)).
+  Decree 225/2026/NĐ-CP of 2026-06-24, Art. 3(23), lists it too ([vov.vn, 2026-06-26](https://vov.vn/chinh-tri/quy-dinh-moi-ve-chuc-nang-nhiem-vu-co-cau-to-chuc-cua-bo-khoa-hoc-va-cong-nghe-post1310007.vov));
+  it replaced Decree 55/2025/NĐ-CP, our first source, on 2026-07-01. VnExpress does print the line "Thuộc Bộ Khoa học và
+  Công nghệ", but we saw it only on [its 25-year page](https://vnexpress.net/vnexpress-tron-25-tuoi-5006404.html) (2026-02-26), not on the homepage.
+- **Thanh Niên: confirmed, but no licence text found.** The paper's own report of its 40th anniversary has the First Secretary
+  of the Central Youth Union speaking "thay mặt lãnh đạo cơ quan chủ quản" ([thanhnien.vn, 2026-01-05](https://thanhnien.vn/bao-thanh-nien-ky-niem-40-nam-ngay-phat-hanh-so-dau-tien-185260105190857868.htm)).
+  Decision 491/QĐ-MTTW-BTT lists Báo Thanh Niên among the units of the Central Youth Union agency
+  ([tienphong.vn, 2026-11-13](https://tienphong.vn/quyet-dinh-thanh-lap-co-quan-trung-uong-doan-tncs-ho-chi-minh-post1894145.tpo); original decision text not found). The same
+  thanhnien.vn report calls the paper the "cơ quan ngôn luận" (mouthpiece) of the Vietnam Youth Federation; that is not the governing body.
+  Its [about page](https://thanhnien.vn/thong-tin-toa-soan.html) and footer give licence 110/GP-BTTTT (2020-03-24) but no governing body.
+- **Other seven: footers opened on 2026-12-13, same bodies as in the table** (tuoitre.vn, dantri.com.vn, vietnamnet.vn, znews.vn,
+  vtv.vn, vov.vn, vietnamplus.vn). Tuổi Trẻ's footer names its parent press agency without the words "cơ quan chủ quản"; that
+  agency has been under the HCMC Party Committee (Thành ủy TP.HCM) since 2026-07-01 ([sggp.org.vn, 2026-06-12](https://www.sggp.org.vn/thanh-lap-co-quan-bao-va-phat-thanh-truyen-hinh-tphcm-post857147.html)),
+  which fits party_youth_press.
+- **Znews → Tiền Phong: confirmed on 3 of 3 articles opened** (znews.vn post1701583, post1701750, post1701590, all 2026-12-07): each has the
+  "Tên/Tiền Phong" credit and a "Xem bài gốc" link to the article on tienphong.vn. The tienphong.vn footer gives
+  "Cơ quan chủ quản: Trung ương Đoàn TNCS Hồ Chí Minh".
+
 ## D13. How the gold labels are counted (2026-12-13)
 All four workbooks came back complete (150 pairs and 35 stories each). `analysis/label_sheet.py check` compares the shared
 part (100 pairs, 20 stories) of every two files:
