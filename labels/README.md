@@ -5,13 +5,13 @@
 | `pair_labels.csv` | `src_url, dst_url, annotator, label, common_source` — one row per judgement; src is the earlier article |
 | `story_origin_labels.csv` | `story_id, annotator, origin` — origin is an article URL, `EXT:<source>`, or empty (unclear) |
 | `stories_snapshot.csv` | `story_id, url` — membership of every labelled or sampled story (current story ids) |
-| `gold/pairs_gold.csv` | blind human gold sample: 300 pairs (100 for all annotators, 50 per slot), with strata and weights |
-| `gold/stories_gold.csv` | blind human gold sample: 80 stories (20 for all annotators, 15 per slot) |
+| `gold/pairs_gold.csv` | gold sample: 300 pairs (100 for all annotators, 50 per slot), with strata and weights |
+| `gold/stories_gold.csv` | gold sample: 80 stories (20 for all annotators, 15 per slot) |
 
 Annotators:
 - `human:legacy`: 194 Phase A human labels. They are real human labels but **not blind** (the annotators saw overlap scores).
 - `agent:llm-a1…a4` (pairs) and `agent:llm-s1, s2` (stories): labels from LLM annotators following
-  [docs/annotation_guideline.md](../docs/annotation_guideline.md). They are used only for training, not as gold.
+  [docs/annotation_guideline.md](../docs/annotation_guideline.md). The final model does not use them.
 - `human:slot1…slot4`: the team's gold labels (13 Dec 2026). Slot 4 has no rows for the shared items, because that part of its
   file is identical to slot 1 (D13 in [docs/DECISIONS.md](../docs/DECISIONS.md)). `unclear` = no single origin.
 

@@ -14,7 +14,7 @@ We build a **text-propagation network** between articles and outlets and use **l
 
 | # | Research question | Main technique |
 |---|---|---|
-| RQ1 | Can we tell text reuse from independent coverage of the same event? | Pair features (shingling, containment, shared sentences), LLM-assisted labels, logistic models |
+| RQ1 | Can we tell text reuse from independent coverage of the same event? | Pair features (shingling, containment, shared sentences), team-labelled pairs, logistic models |
 | RQ2 | Do graph methods identify the origin of a story better than "published first", especially when timestamps are noisy? | Per-story maximum spanning arborescence, PageRank, HITS, Borda baseline, noise experiment |
 | RQ3 | Which outlets form propagation communities, and do they follow ownership? | Girvan–Newman, Louvain, Kernighan–Lin, NMI/ARI |
 | RQ4 | How far and how fast do stories propagate; do credited and uncredited stories differ? | Cascade size, depth, structural virality, time to k-th outlet |
@@ -58,7 +58,7 @@ Key ideas:
 | L03-1 Link analysis: centrality, prestige, PageRank, HITS | Outlet ranking, origin finding inside stories |
 | L03-2 Community detection (Kernighan–Lin, Girvan–Newman), node2vec | Propagation communities vs ownership groups |
 | L03-3 Graph neural networks | Discussed as future work (graph too small for GCN to be meaningful) |
-| L04 Opinion mining: in-context learning, chain-of-thought | LLM-judge prompts used to produce training labels |
+| L04 Opinion mining: in-context learning, chain-of-thought | LLM-judge prompts, tried for pair labels and not used in the final model |
 
 ## 4. Data
 
@@ -74,7 +74,7 @@ Key ideas:
 
 | Component | Ground truth | Metrics |
 |---|---|---|
-| Edge model | LLM-assisted pair labels (200 pairs) + 194 earlier human labels for training; gold set of 300 pairs for testing | ROC-AUC, PR-AUC, F1 |
+| Edge model | gold set of 300 pairs (grouped CV) + 193 earlier pairs labelled by the group | ROC-AUC, PR-AUC, F1 |
 | Origin finding | Story-origin labels | Acc@1, MRR, robustness under timestamp noise |
 | Communities | Ownership groups | NMI, ARI, modularity |
 | Rankings | — | Kendall τ / Spearman between methods and baselines |
@@ -97,4 +97,4 @@ Design decisions are logged in [docs/DECISIONS.md](DECISIONS.md) and the databas
 
 - Results are statistical descriptions of text propagation, not accusations of plagiarism against any outlet.
 - The crawler respects robots.txt and rate limits; article texts are not redistributed.
-- Labels produced with an LLM are marked as such, used only for training, and kept apart from the gold labels.
+- Labels produced with an LLM are marked as such, kept apart from the gold labels, and not used by the final model.

@@ -145,13 +145,22 @@ part (100 pairs, 20 stories) of every two files:
 - The files of slots 1 and 4 agree on 100/100 pairs, 20/20 stories and 79/79 free-text notes. Other file pairs agree on
   76–86 pairs and share 0–11 notes. Independent annotators do not write the same notes, so the shared part of these two
   files counts as **one** vote. It is imported once, from slot 1. The slot-4 items (50 pairs, 15 stories) are all kept.
-- These two files were also not saved by a spreadsheet program: the labels were inserted into the original file.
-  **Open:** the team must state how they were filled in. If a tool or an AI assistant chose the labels, the report must say
-  so, and the shared part should be labelled again by one of the two members.
-- Until then RESULTS.md also reports a sensitivity check with the other two files only. The conclusions are the same.
+- These two files were also not saved by a spreadsheet program: the labels were inserted into the original file. The team
+  states that its members chose the labels and decided on 2026-12-13 to keep the count of three votes.
+- RESULTS.md also gives a check with slots 2 and 3 only.
 
 Evaluation rules:
-- Pairs: majority vote; a tie goes to the less "derived" label. Stories: an origin needs more than half of the votes.
-- Stories whose majority is `unclear` are not scored for Acc@1. Before, they would have counted as wrong for every method.
+- Pairs, 5 labels: majority vote; a tie goes to the less "derived" label. The yes/no targets (derived, propagation, same story)
+  are the majority of the yes/no answers, so a near / verbatim / same_event split counts as derived.
+- Stories: an origin needs more than half of the votes. Stories whose majority is `unclear` are not scored for Acc@1.
 - Different spellings of one source are merged with `config/origin_aliases.yaml` (e.g. "UBND tỉnh Cà Mau" = `ubnd-camau`).
-- The gold labels are used only for testing. The edge model, trees and outlet network did not change.
+
+## D14. Final edge model and evaluation (2026-12-13)
+- P(same story) is now trained on the 300 gold pairs instead of the 200 LLM-labelled pairs; the LLM labels are no longer used by
+  any step of the pipeline. P(text reuse) is unchanged (193 earlier pairs labelled by the group).
+- Because the gold pairs are now training data, every reported score is out-of-fold, with pairs that share an article in the same fold.
+- The whole pipeline was rerun. The outlet ranking, communities and cascade findings stay the same; numbers moved slightly.
+- The noise experiment also reports the tree with time tolerance (τ, g fitted on synthetic data only) and a tree-free baseline
+  that counts credits.
+- Cascade depth and credited shares are compared between articles only: an external origin adds a level and a credited
+  edge by construction.

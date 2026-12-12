@@ -119,3 +119,8 @@ All numbers are provisional: dantri (2.3k/8.3k) and vov (0.8k/3.9k) are still cr
 - Full rerun: pairs, edges, trees and the outlet network are unchanged (gold labels are only used for testing).
 - Held-out edge model: AUC 0.841 for text propagation (cosine alone 0.842), 0.829 for strict derivation (containment 0.922), on 279 unseen pairs. About 6% of candidate
   pairs are derived. Origins: 37 of 80 stories unclear, 9 of the other 43 reachable; arborescence 0.16 → 0.17, PageRank 0.16 → 0.13.
+
+## Step 11 — final edge model and rerun (2026-12-13, 01:08)
+- P(same story) is trained on the gold pairs, scores are out-of-fold, full pipeline rerun (D14). 15,431 pairs with p ≥ 0.5;
+  18,216 tree edges (root 9,758 · derived 5,717 · external 2,741).
+- The final report (LaTeX) is in `report/`, the slides in `docs/presentation/`.

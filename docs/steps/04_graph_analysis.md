@@ -34,7 +34,7 @@ children are independent reports. An optional time tolerance (`--tol`) lets an e
 "backwards" in time when the text evidence is strong. It makes the model robust to wrong timestamps.
 
 Parameters (a, b, c, d, θ, c_ext) can be fitted on story-origin labels (`fit`). The fit on 21
-gold stories was worse than the defaults on the other 22 (Acc@1 0.05 vs 0.14), so the defaults are used.
+gold stories did not help on the other 22, so the defaults are used.
 
 ## 4.2 Outlet-level link analysis — `link_analysis.py`
 

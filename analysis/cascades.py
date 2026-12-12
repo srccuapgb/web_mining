@@ -15,7 +15,10 @@ Per story (cascades.csv)
                                         A star of n nodes -> 2(n-1)/n, a chain -> (n+1)/3.
   t2_h, t3_h, t5_h                      hours from the first article to the first article of the k-th distinct outlet
   span_h                                first -> last article (hours)
+  depth_articles                        depth counted between articles only (an EXT origin adds one level to `depth`)
+  art_edges, art_edges_credited         article -> article tree edges, and how many of them are credited
   share_credited                        share of derived/external tree edges whose child credits the parent
+                                        (EXT edges are credited by construction: compare groups with art_edges)
   section                               section of the origin article (else most common section)
   origin_type                           article / external
 Aggregates (cascades_summary.csv) by section and by origin_type.
@@ -111,6 +114,7 @@ def story_tree_stats(sid, e, art_t, art_outlet, art_section, rule):
     t0 = times.min()
     tk = {k: (first_by_outlet.iloc[k - 1] - t0) if len(first_by_outlet) >= k else np.nan for k in (2, 3, 5)}
     der = e[e.edge_type.isin(["derived", "external"])]
+    art_e = e[e.edge_type == "derived"]
     secs = [art_section.get(n) for n in tt if art_section.get(n)]
     section = art_section.get(o) if not o.startswith("EXT:") else (pd.Series(secs).mode().iat[0] if secs else None)
     return dict(story_id=sid, origin=o, origin_type="external" if o.startswith("EXT:") else "article",
@@ -118,7 +122,8 @@ def story_tree_stats(sid, e, art_t, art_outlet, art_section, rule):
                 n_articles=len(tt), n_outlets=len(first_by_outlet),
                 n_ext=sum(1 for v in parent if v.startswith("EXT:")),
                 cascade_size=origin[1], cascade_nodes=n_nodes, n_independent=len(tt) - origin[1],
-                depth=len(depth_count) - 1, max_breadth=max(depth_count), structural_virality=sv,
+                depth=len(depth_count) - 1, depth_articles=len(depth_count) - 1 - o.startswith("EXT:"),
+                art_edges=len(art_e), art_edges_credited=int(art_e.credited.sum()), max_breadth=max(depth_count), structural_virality=sv,
                 t2_h=tk[2], t3_h=tk[3], t5_h=tk[5], span_h=times.max() - t0,
                 share_credited=der.credited.mean() if len(der) else np.nan)
 
@@ -157,7 +162,10 @@ def accelerator(art, edges):
 def summarise(c):
     def agg(g):
         return pd.Series(dict(n_stories=len(g), mean_size=g.n_articles.mean(), mean_cascade=g.cascade_size.mean(),
-                              mean_depth=g.depth.mean(), mean_breadth=g.max_breadth.mean(),
+                              mean_depth=g.depth.mean(), mean_depth_articles=g.depth_articles.mean(),
+                              mean_depth_articles_2plus=g[g.cascade_size >= 2].depth_articles.mean(),
+                              share_art_edges_credited=g.art_edges_credited.sum() / max(g.art_edges.sum(), 1),
+                              mean_breadth=g.max_breadth.mean(),
                               mean_virality=g.structural_virality.mean(), median_t2_h=g.t2_h.median(),
                               median_t3_h=g.t3_h.median(), median_t5_h=g.t5_h.median(),
                               median_span_h=g.span_h.median(), share_credited=g.share_credited.mean(),

@@ -41,8 +41,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from db import connect  # noqa: E402
 import build_trees as bt  # noqa: E402
 
-METHODS = ["first", "first_credit", "borda", "pagerank", "hits", "arborescence", "arborescence_tol"]
-PALETTE = {"first": "#257de0", "first_credit": "#f47230", "borda": "#00b894", "pagerank": "#f2a600",
+METHODS = ["first", "first_credit", "top_credit", "borda", "pagerank", "hits", "arborescence", "arborescence_tol"]
+PALETTE = {"first": "#257de0", "first_credit": "#f47230", "top_credit": "#7a8793", "borda": "#00b894", "pagerank": "#f2a600",
            "hits": "#ee7fac", "arborescence": "#6a4ce2",
            "arborescence_tol": "#ec4647"}
 
@@ -153,6 +153,10 @@ def method_keys(D, IX, t, P, eval_set, P_tol=None):
     ext_first = np.isin(D.ext_edge_dst, first_art)
     fc[D.ext_edge_src[ext_first]] = 0
     keys["first_credit"] = [fc, t_all]
+    # top_credit: the external source credited by most articles of the story, else the earliest article (no tree)
+    n_cred = np.zeros(len(t_all))
+    np.add.at(n_cred, D.ext_edge_src, 1)
+    keys["top_credit"] = [-n_cred, t_all]
     bp = borda_prior(D, t)
     bscore = np.r_[-pd.Series(D.outlet_code).map(bp).fillna(0).to_numpy(), np.zeros(D.K)]
     keys["borda"] = [is_ext, bscore, t_all]

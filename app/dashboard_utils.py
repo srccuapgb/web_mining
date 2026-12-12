@@ -346,7 +346,7 @@ def outlet_network_html(ranking, edges, min_pr_ext=0.02, min_count=1, height=640
     e = edges[edges["src_outlet"].isin(names) & edges["dst_outlet"].isin(names) & (edges["count"] >= min_count)]
     cmax = max(e["count"].max() if len(e) else 1, 1)
     for r in e.itertuples():
-        net.add_edge(r.src_outlet, r.dst_outlet, value=None, width=1 + 11 * math.sqrt(r.count / cmax),
+        net.add_edge(r.src_outlet, r.dst_outlet, width=1 + 11 * math.sqrt(r.count / cmax),
                      title=f"{r.src_outlet} → {r.dst_outlet}: {int(r.count)} cạnh "
                            f"(credited {int(r.credited)}, uncredited {int(r.uncredited)})",
                      color={"color": "#9c9c9c", "opacity": 0.7}, arrows="to")

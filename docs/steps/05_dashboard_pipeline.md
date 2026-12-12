@@ -29,7 +29,7 @@ ORIGIN_ANNOTATORS="human:*" bash scripts/run_pipeline.sh
 `ORIGIN_ANNOTATORS` defaults to the gold story labels (`human:*`); `agent:llm-s*` selects the old LLM labels. If `TREE_PARAMS` does not exist, `build_trees.py` uses its
 default parameters.
 
-On the final data (51k articles, 40.6k pairs) the whole pipeline runs in about 7 minutes on a laptop.
+On the final data (51k articles, 40.6k pairs) the whole pipeline runs in about 10 minutes on a laptop.
 
 ## 5.2 Dashboard — `app/dashboard.py`
 
@@ -57,7 +57,7 @@ The labelling app (`app/label_app.py`, Step 3) is a separate Streamlit app.
 ## 5.3 Tests
 
 ```bash
-pytest -q          # whole suite: 169 tests (backfill 66, text 55, eval 17, graph 15, dashboard 16)
+pytest -q          # whole suite: 179 tests
 ```
 
 The tests run offline. Text fixture tests are skipped when `data/fixtures/` is missing, because article

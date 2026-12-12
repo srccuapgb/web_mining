@@ -75,7 +75,7 @@ $PY analysis/cascades.py --db "$DB" --out "$OUT" --params "$TREE_PARAMS"
 # --- 9. Robustness of origin identification to publish-time noise (n is small) ----------------------
 step "9/9 noise_experiment"
 $PY analysis/noise_experiment.py --db "$DB" --annotators "$ORIGIN_ANNOTATORS" --include-train \
-    --params "$TREE_PARAMS" --out "$OUT"
+    --params "$TREE_PARAMS" --tol-tau 3 --tol-g 2 --out "$OUT"     # tau, g fitted on synthetic data only
 
 # --- 10. Held-out evaluation on the blind human gold set (needs data/gold/*.csv and imported human labels) --------
 if [ -f data/gold/pairs_gold.csv ] && [ -f data/gold/stories_gold.csv ]; then

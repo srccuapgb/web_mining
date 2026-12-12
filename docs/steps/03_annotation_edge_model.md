@@ -28,7 +28,7 @@ or an external source (`EXT:ttxvn`, `EXT:reuters`, a ministry, …).
 | script | purpose |
 |---|---|
 | `app/label_app.py` | Streamlit labelling app (pair mode + story mode). Blind: it hides scores. |
-| `analysis/sample_gold.py` | stratified sample of pairs (by containment bin and outlet) and stories |
+| `analysis/sample_gold.py` | stratified sample of pairs (by containment and cosine bin) and stories |
 | `analysis/label_sheet.py` | Excel workbook per annotator, check for copied answers, conversion back to a database |
 | `analysis/gold_eval.py` | agreement, held-out edge-model test and story-origin summary on the gold set |
 | `analysis/agreement.py` | Cohen's / Fleiss' κ, confusion matrices, label resolution by annotator priority |
@@ -41,18 +41,18 @@ or an external source (`EXT:ttxvn`, `EXT:reuters`, a ministry, …).
 
 | source | annotator | items | status |
 |---|---|---|---|
-| Phase A human labels | `human:legacy` | 194 pairs (5 of 199 unmatched) | real human labels, but not blind (annotators saw overlap scores) |
-| LLM annotators | `agent:*` (4 annotators) | 320 judgements on 200 pairs (40 shared) | LLM-made, used for training only |
+| Phase A human labels | `human:legacy` | 194 pairs (5 of 199 unmatched; 193 have features) | real human labels, but not blind (annotators saw overlap scores) |
+| LLM annotators | `agent:*` (4 annotators) | 320 judgements on 200 pairs (40 shared) | LLM-made, no longer used (D14) |
 | LLM annotators | `agent:*` (2 annotators) | 27 story origins (28 before one story split) | LLM-made, replaced by the gold set |
-| Gold set (team, 13 Dec) | `human:*` (4 files) | 300 pairs, 80 stories | test set; two files count as one vote on the shared part (D13) |
+| Gold set (team, 13 Dec) | `human:*` (4 files) | 300 pairs, 80 stories | training (out-of-fold scores) and evaluation; three votes on the shared part (D13) |
 
 Agreement between LLM annotators is very high (κ 0.94–1.0). We read this as one model agreeing with
-itself, not as evidence of label quality. The gold set is therefore used only for testing. Agreement between its three
-independent votes on 100 shared pairs: Fleiss κ 0.59 (5 labels), 0.82 (same story), 0.30 (derived).
+itself, not as evidence of label quality, so these labels are not used by the final model. Agreement between the three
+votes of the gold set on 100 shared pairs: Fleiss κ 0.59 (5 labels), 0.82 (same story), 0.30 (derived).
 
 ## 3.4 What the labels taught us (D9 → D10)
 
-- `derived` was rare (9/320). In the top containment bin (≥ 0.6 of B's shingles found in A), the
+- `derived` was rare (10/320). In the top containment bin (≥ 0.6 of B's shingles found in A), the
   annotators chose `same_event + common_source` for 57 of 64 pairs. The shared text looked like a
   TTXVN wire, a police or ministry release, or an official speech. Without the unseen source document,
   "B copied A" and "both reused the same release" look the same.
@@ -64,17 +64,19 @@ independent votes on 100 shared pairs: Fleiss κ 0.59 (5 labels), 0.82 (same sto
 p_derived = P(same story | all features)  ×  P(text reuse | containment, shared sentences)
 ```
 
-| part | model | training labels | 5-fold CV AUC |
+| part | model | training labels | grouped 5-fold CV AUC |
 |---|---|---|---|
-| P(same story) | logistic regression, 11 features | LLM annotators (label ≠ unrelated), n = 200 | 0.918 (cosine alone 0.901) |
-| P(text reuse) | logistic regression on `cont_dst_in_src`, `log(1+shared_sents)` | `human:legacy` derived, n = 193, 25 positive | 0.974 (optimistic: the annotators saw overlap scores) |
+| P(same story) | logistic regression, 11 features | gold pairs (majority label ≠ unrelated), n = 300, 237 positive | 0.928 (cosine alone 0.937) |
+| P(text reuse) | logistic regression on `cont_dst_in_src`, `log(1+shared_sents)` | earlier group labels (derived), n = 193, 25 positive | 0.976 (optimistic: the annotators saw overlap scores) |
 
-On the 279 gold pairs never seen in training, `p_derived` reaches AUC 0.841 for text propagation (cosine alone: 0.842) and
-0.829 for strict derivation, where containment alone is better (0.922). Full table: [RESULTS.md](../RESULTS.md).
+Pairs that share an article stay in the same fold. The first version of P(same story) was trained on the 200 LLM-labelled
+pairs; since D14 those labels are not used.
 
-The largest coefficients for P(same story) are TF-IDF cosine (+2.26), quote overlap (+1.06) and
-log delay (−0.59). Across the 40,566 pairs of the final crawl, **14,807 have p_derived ≥ 0.5** (median 0.15;
-75th percentile 0.84).
+Out of fold, the product reaches AUC 0.849 for text propagation (cosine alone 0.838) and 0.907 for strict derivation
+(containment alone 0.928). Full table: [RESULTS.md](../RESULTS.md).
+
+The largest coefficients for P(same story) are TF-IDF cosine (+3.26), log delay (−0.99) and title similarity (+0.68). Across the
+40,566 pairs, **15,431 have p_derived ≥ 0.5** (median 0.17; 75th percentile 0.92).
 
 ## 3.5 Story ids and label remapping (D11)
 
@@ -89,7 +91,7 @@ is no longer in the matched story.
 ## Usage
 
 ```bash
-python analysis/sample_gold.py --n 300 --n-stories 80            # sample for blind human labelling
+python analysis/sample_gold.py --n 300 --n-stories 80            # sample for gold labelling
 streamlit run app/label_app.py                                     # label (annotator name = human:<name>)
 python analysis/agreement.py                                       # κ and confusion matrices
 python analysis/train_edge_model.py                                # writes pairs.p_derived + data/results/edge_model.json
@@ -99,8 +101,8 @@ pytest tests/test_eval.py                                          # 17 tests
 
 ## Known limitations
 
-- The edge model is trained on LLM labels plus non-blind legacy labels; only its test uses the gold set.
-- The gold set has 24 derived pairs, and annotators agree poorly on "derived" (κ 0.30).
+- P(text reuse) is trained on labels made with the overlap score visible.
+- The gold set has 29 derived pairs, and annotators agree poorly on "derived" (κ 0.30).
 - Same-model LLM annotators are not independent, so their κ says little about label quality.
 - An edge means "B reuses text also found in A". A shared source missing from the corpus is handled only
   when it is credited (EXT nodes in Step 4).

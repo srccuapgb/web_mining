@@ -1,11 +1,12 @@
-"""Edge probability for candidate pairs, written to pairs.p_derived (decisions D9/D10 in docs/DECISIONS.md).
+"""Edge probability for candidate pairs, written to pairs.p_derived (decisions D9, D10 and D14 in docs/DECISIONS.md).
 
 p_edge = P(same story | features) x P(text reuse | containment features)
-  - P(same story): logistic regression on all pair features, target `label != unrelated`, trained on the agent
-    judges (llm_labels, majority vote per pair).
+  - P(same story): logistic regression on all pair features, target `label != unrelated`, trained on the team's gold
+    pairs (majority of the votes per pair).
   - P(text reuse): logistic regression on cont_dst_in_src and log(shared_sents), target `derived`, trained on the
-    194 human:legacy labels (they saw overlap5 while labelling, so this calibration is optimistic).
-The first draft (target = derived OR common_source) is still reported for comparison (`reuse_v1`).
+    earlier pairs labelled by the team (annotator human:legacy; they saw overlap5, so this calibration is optimistic).
+Gold pairs that share an article are kept in the same cross-validation fold. The out-of-fold probabilities of the gold
+pairs go to edge_oof.csv; analysis/gold_eval.py scores those, never the in-sample ones.
 
     python analysis/train_edge_model.py --db data/news_v2.db                 # CV report + write p_derived
     python analysis/train_edge_model.py --db data/news_v2.db --no-write      # report only
@@ -15,12 +16,12 @@ import json
 import os
 import sys
 
+import networkx as nx
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, f1_score, precision_score, recall_score, roc_auc_score
-from sklearn.model_selection import StratifiedKFold, cross_val_predict
+from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -42,18 +43,20 @@ def feature_frame(p):
     return X[FEATURES].fillna(0.0)
 
 
-def agent_targets(con, models_like="agent:%"):
-    L = pd.read_sql("SELECT pair_id, model, label, direction_hint FROM llm_labels WHERE model LIKE ?",
-                    con, params=(models_like,))
-    if L.empty:
-        return pd.DataFrame(columns=["pair_id", "reuse", "derived", "n_votes"])
-    L["reuse"] = L.label.isin(DERIVED) | ((L.label == "same_event") & (L.direction_hint == "common_source"))
-    L["derived"] = L.label.isin(DERIVED)
-    g = L.groupby("pair_id").agg(reuse=("reuse", "mean"), derived=("derived", "mean"), n_votes=("label", "size"))
-    g["reuse"] = (g.reuse >= 0.5).astype(int)
-    g["derived"] = (g.derived >= 0.5).astype(int)
-    g["same_story"] = (L.assign(ss=L.label != "unrelated").groupby("pair_id").ss.mean() >= 0.5).astype(int)
-    return g.reset_index()
+def gold_targets(con):
+    """One row per pair labelled in the gold set: same_story = majority of the votes is not `unrelated`."""
+    L = pd.read_sql("SELECT pair_id, annotator, label FROM labels WHERE annotator LIKE 'human:%' "
+                    "AND annotator != 'human:legacy'", con).drop_duplicates(["pair_id", "annotator"], keep="last")
+    g = (L.assign(ss=L.label != "unrelated").groupby("pair_id").ss.mean() > 0.5).astype(int)
+    return g.rename("same_story").reset_index()
+
+
+def article_groups(p):
+    """Connected components of the pair graph (pairs sharing an article get the same group)."""
+    G = nx.Graph()
+    G.add_edges_from(zip(p.src_url, p.dst_url))
+    comp = {u: k for k, c in enumerate(nx.connected_components(G)) for u in c}
+    return p.src_url.map(comp).to_numpy()
 
 
 def metrics(y, s, thr=0.5):
@@ -76,49 +79,35 @@ def main():
     con = dbm.connect(a.db)
     p = pd.read_sql("SELECT * FROM pairs", con).set_index("pair_id")
     X_all = feature_frame(p)
-    T = agent_targets(con).set_index("pair_id")
+    T = gold_targets(con).set_index("pair_id")
     T = T[T.index.isin(p.index)]
-    X, y = X_all.loc[T.index], T.reuse
-    print(f"training pairs: {len(y)} (reuse={int(y.sum())}, not={int((1 - y).sum())})")
+    if T.empty:
+        raise SystemExit("no gold pair labels (human:*); import them with analysis/label_package.py")
+    X, ys = X_all.loc[T.index], T.same_story
+    groups = article_groups(p.loc[T.index])
+    print(f"gold pairs: {len(ys)} (same story {int(ys.sum())}), {len(set(groups))} article groups")
+    report = {"n_gold": int(len(ys)), "n_same_story": int(ys.sum()), "n_groups": int(len(set(groups)))}
 
-    models = {
-        "logreg": make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced")),
-        "gbdt": HistGradientBoostingClassifier(max_depth=3, learning_rate=0.05, max_iter=200,
-                                               class_weight="balanced", random_state=a.seed),
-    }
-    report = {"target": "reuse (D9)", "n_train": int(len(y)), "n_pos": int(y.sum()), "cv": {}, "baselines": {}}
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=a.seed)
-    best, best_auc = None, -1
-    for name, m in models.items():
-        s = cross_val_predict(m, X, y, cv=cv, method="predict_proba")[:, 1]
-        report["cv"][name] = metrics(y, s)
-        print(f"CV {name:7s} {report['cv'][name]}")
-        if report["cv"][name]["auc"] > best_auc:
-            best, best_auc = name, report["cv"][name]["auc"]
-    for f in ["cosine", "cont_dst_in_src", "jaccard"]:
-        report["baselines"][f] = metrics(y, X[f], thr=0.5)
-        print(f"baseline {f:16s} auc={report['baselines'][f]['auc']} pr_auc={report['baselines'][f]['pr_auc']}")
-
-    report["reuse_v1_cv"] = report.pop("cv")
-
-    # --- (1) P(same story) from agent labels
-    ys = T.same_story
-    m_story = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced"))
-    s_cv = cross_val_predict(m_story, X, ys, cv=cv, method="predict_proba")[:, 1]
+    # --- (1) P(same story)
+    def story_model():
+        return make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000, class_weight="balanced"))
+    cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=a.seed)
+    s_cv = cross_val_predict(story_model(), X, ys, cv=cv, groups=groups, method="predict_proba")[:, 1]
     report["same_story_cv"] = metrics(ys, s_cv)
-    print("CV P(same story):", report["same_story_cv"], "| cosine alone auc:", metrics(ys, X.cosine)["auc"])
-    m_story.fit(X, ys)
+    report["baselines"] = {f: metrics(ys, X[f])["auc"] for f in ["cosine", "cont_dst_in_src", "jaccard"]}
+    print("CV P(same story):", report["same_story_cv"], "| single features, AUC:", report["baselines"])
+    m_story = story_model().fit(X, ys)
     p_story = m_story.predict_proba(X_all)[:, 1]
 
-    # --- (2) P(text reuse) from human legacy labels
+    # --- (2) P(text reuse) from the earlier team labels
     H = pd.read_sql("SELECT pair_id, label FROM labels WHERE annotator='human:legacy'", con)
     H = H[H.pair_id.isin(p.index)].drop_duplicates("pair_id")
     RF = ["cont_dst_in_src", "shared_sents_log"]
     yh = H.label.isin(DERIVED).astype(int).values
     Xh = X_all.loc[H.pair_id, RF]
     m_reuse = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=2000))
-    cvh = StratifiedKFold(n_splits=5, shuffle=True, random_state=a.seed)
-    r_cv = cross_val_predict(m_reuse, Xh, yh, cv=cvh, method="predict_proba")[:, 1]
+    gh = article_groups(p.loc[H.pair_id])
+    r_cv = cross_val_predict(m_reuse, Xh, yh, cv=cv, groups=gh, method="predict_proba")[:, 1]
     report["text_reuse_cv_on_human_legacy"] = metrics(pd.Series(yh), r_cv)
     print("CV P(text reuse) on human:legacy:", report["text_reuse_cv_on_human_legacy"])
     m_reuse.fit(Xh, yh)
@@ -127,9 +116,9 @@ def main():
     report["chosen"] = "p_same_story x p_text_reuse"
     report["story_coef"] = {f: round(float(c), 3) for f, c in zip(FEATURES, m_story[-1].coef_[0])}
     report["reuse_coef"] = {f: round(float(c), 3) for f, c in zip(RF, m_reuse[-1].coef_[0])}
-    # agreement of the product with the agents' notion of text-sharing pairs (derived or common source)
-    report["product_vs_agent_reuse_v1"] = metrics(y, pd.Series(s_all, index=p.index).loc[T.index])
-    print("product vs agent reuse_v1 (in-sample for P(same story)):", report["product_vs_agent_reuse_v1"])
+    oof = pd.DataFrame({"pair_id": T.index, "p_same_story_oof": s_cv,
+                        "p_text_reuse": pd.Series(p_reuse, index=p.index).loc[T.index].to_numpy()})
+    oof["p_derived_oof"] = oof.p_same_story_oof * oof.p_text_reuse
 
     report["legacy_human_derived_cont_alone"] = metrics(pd.Series(yh), Xh["cont_dst_in_src"].values)
 
@@ -138,6 +127,7 @@ def main():
     report["pairs_p_ge_0.5"] = int((s_all >= 0.5).sum())
     print(f"all pairs: {len(s_all)}, P(reuse)>=0.5: {report['pairs_p_ge_0.5']}")
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
+    oof.to_csv(os.path.join(os.path.dirname(a.out), "edge_oof.csv"), index=False)
     json.dump(report, open(a.out, "w"), indent=1, ensure_ascii=False)
     if not a.no_write:
         con.executemany("UPDATE pairs SET p_derived=? WHERE pair_id=?",

@@ -1,8 +1,7 @@
 # Hướng dẫn gán nhãn gold (dành cho thành viên nhóm)
 
-Mục tiêu: tạo bộ nhãn **của người, gán mù** để đánh giá edge model và việc tìm nguồn gốc story.
-Hiện các kết quả trên dữ liệu thật vẫn dựa trên nhãn tạm do LLM gán (xem [DECISIONS.md](DECISIONS.md) D3),
-nên đây là bước quan trọng nhất còn lại của project.
+Mục tiêu: tạo bộ nhãn để huấn luyện và đánh giá edge model, và để đánh giá việc tìm nguồn gốc story.
+Việc gán nhãn đã xong ngày 13/12; cách đếm nhãn ở [DECISIONS.md](DECISIONS.md) D13 và D14.
 
 ## Mỗi người làm gì
 

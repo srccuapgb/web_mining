@@ -2,10 +2,13 @@
 
     python analysis/gold_eval.py --db data/news_v2.db --gold-dir data/gold --out data/results/gold_eval.json
 
-The edge model was trained on LLM-annotator and Phase A labels only. A few gold pairs also carry LLM labels, so scores are
-also given without them (`unseen_pairs`). Two targets:
-  derived      gold label is verbatim / near / rewrite (B was made from A)
-  propagation  derived, or same_event with a common source ticked by at least half of the voters (decision D9)
+The same-story factor of the edge model is trained on these pairs, so `p_derived` is replaced here by its out-of-fold
+value (edge_oof.csv from train_edge_model.py; pairs sharing an article stay in one fold). Three targets:
+  derived      verbatim / near / rewrite (B was made from A)
+  propagation  derived, or same_event with a common source ticked (decision D9)
+  same_story   anything but unrelated
+Each target is the majority of the voters' yes/no answers to it (ties: no), so a three-way split such as
+near / verbatim / same_event counts as derived (decision D13).
 The sample is stratified, so every score is given unweighted and weighted by the stratum weights
 (weighted = estimate for all candidate pairs). CIs: 1,000 bootstrap resamples of the items.
 """
@@ -42,6 +45,26 @@ def votes_table(wide, cats):
     return np.array([[sum(v == c for v in row) for c in cats] for row in wide.to_numpy()])
 
 
+TARGETS = ("derived", "propagation", "same_story")
+
+
+def binary_targets(lab):
+    """Per-vote yes/no columns for the three targets."""
+    der = lab.label.isin(["verbatim", "near", "rewrite"])
+    return lab.assign(derived=der.astype(int),
+                      propagation=(der | ((lab.label == "same_event") & (lab.common_source == 1))).astype(int),
+                      same_story=(lab.label != "unrelated").astype(int))
+
+
+def stratified_share_ci(d, t, B=1000, seed=0):
+    """Weighted share of target t with a bootstrap CI that resamples pairs within each stratum."""
+    rng, groups, out = np.random.default_rng(seed), [g for _, g in d.groupby("stratum")], []
+    for _ in range(B):
+        num = sum(g.weight.to_numpy() @ g[t].to_numpy()[rng.integers(0, len(g), len(g))] for g in groups)
+        out.append(num / d.weight.sum())
+    return [float(np.average(d[t], weights=d.weight))] + [float(x) for x in np.percentile(out, [2.5, 97.5])]
+
+
 def prf(y, pred, w):
     tp, fp, fn = (w * pred * y).sum(), (w * pred * (1 - y)).sum(), (w * (1 - pred) * y).sum()
     p = tp / (tp + fp) if tp + fp else float("nan")
@@ -73,6 +96,7 @@ def main():
     ap.add_argument("--db", default="data/news_v2.db")
     ap.add_argument("--gold-dir", default=os.path.join("data", "gold"))
     ap.add_argument("--out", default=os.path.join("data", "results", "gold_eval.json"))
+    ap.add_argument("--oof", default="edge_oof.csv", help="out-of-fold predictions, next to --out")
     ap.add_argument("--annotators", default="human:*", help="comma list ('x*' = prefix), e.g. for a sensitivity check")
     a = ap.parse_args()
     who = [x.strip() for x in a.annotators.split(",") if x.strip()]
@@ -89,11 +113,11 @@ def main():
     pa = pairwise_agreement(ov, min_common=20)
     wide = ov.pivot(index="pair_id", columns="annotator", values="label").dropna()
     cats = ["verbatim", "near", "rewrite", "same_event", "unrelated"]
-    wb = wide.isin(cats[:3])
+    bt_ = binary_targets(ov)
+    bw = {t: bt_.pivot(index="pair_id", columns="annotator", values=t).loc[wide.index].astype(bool) for t in TARGETS}
     res["pair_agreement"] = dict(
         n=len(wide), annotators=list(wide.columns), pairwise=pa.to_dict("records"),
-        fleiss_5=fleiss_kappa(votes_table(wide, cats)), fleiss_derived=fleiss_kappa(votes_table(wb, [True, False])),
-        fleiss_same_story=fleiss_kappa(votes_table(wide != "unrelated", [True, False])))
+        fleiss_5=fleiss_kappa(votes_table(wide, cats)), **{f"fleiss_{t}": fleiss_kappa(votes_table(bw[t], [True, False])) for t in TARGETS})
     print(pa.round(3).to_string(index=False))
 
     # ---- edge model as a held-out test
@@ -101,29 +125,24 @@ def main():
     res["pair_status"] = adj.status.value_counts().to_dict()
     res["gold_labels"] = adj.gold_label.value_counts().to_dict()
     P = pd.read_sql("SELECT pair_id, p_derived, cont_dst_in_src, cosine, jaccard FROM pairs", db)
-    d = adj.merge(P, on="pair_id").merge(gp[["pair_id", "weight"]], on="pair_id")
-    d["derived"] = d.gold_derived
-    d["propagation"] = ((d.gold_derived == 1) | ((d.gold_label == "same_event") & (d.common_source == 1))).astype(int)
-    d["same_story"] = (d.gold_label != "unrelated").astype(int)
-    d["share_w"] = d.weight / d.weight.sum()
-    res["population_share"] = {t: float((d[t] * d.share_w).sum()) for t in ("derived", "propagation", "same_story")}
+    oof = pd.read_csv(os.path.join(os.path.dirname(a.out), a.oof)).set_index("pair_id").p_derived_oof
+    P["p_derived"] = P.pair_id.map(oof)
+    d = adj.merge(P.dropna(subset=["p_derived"]), on="pair_id").merge(gp[["pair_id", "weight", "stratum"]], on="pair_id")
+    maj = (binary_targets(lab).groupby("pair_id")[list(TARGETS)].mean() > 0.5).astype(int).reset_index()
+    d = d.drop(columns=[c for c in TARGETS if c in d]).merge(maj, on="pair_id")
+    res["population_pairs"] = float(d.weight.sum())
+    res["population_share"] = {t: stratified_share_ci(d, t) for t in TARGETS}
     hi = d[d.p_derived >= 0.5]
     res["p_ge_0.5"] = dict(n=len(hi), **{t: float(np.average(hi[t], weights=hi.weight))
-                                         for t in ("derived", "propagation", "same_story")})
-    trained = set(pd.read_sql("SELECT pair_id FROM llm_labels UNION SELECT pair_id FROM labels "
-                              "WHERE annotator='human:legacy'", db).pair_id)
+                                         for t in TARGETS})
     res["edge_model"] = {}
-    for t in ("derived", "propagation", "same_story"):
+    for t in TARGETS:
         y = d[t].to_numpy()
         block = dict(n=len(y), pos=int(y.sum()))
         for c in SCORES:
             s, thr = d[c].fillna(0).to_numpy(float), (0.5 if c in ("p_derived", "cont_dst_in_src") else None)
             block[c] = dict(unweighted=score_row(y, s, np.ones(len(y)), thr),
                             weighted=score_row(y, s, d.weight.to_numpy(float), thr))
-        u = ~d.pair_id.isin(trained).to_numpy()             # pairs the edge model never saw
-        block["unseen_pairs"] = dict(n=int(u.sum()), pos=int(y[u].sum()), **{
-            c: score_row(y[u], d[c].fillna(0).to_numpy(float)[u], np.ones(int(u.sum())),
-                         0.5 if c in ("p_derived", "cont_dst_in_src") else None) for c in SCORES})
         res["edge_model"][t] = block
         print(f"\n{t}: {block['pos']}/{block['n']} positive")
         print(pd.DataFrame({(c, k): {m: v for m, v in block[c][k].items() if m != 'auc_ci'}
