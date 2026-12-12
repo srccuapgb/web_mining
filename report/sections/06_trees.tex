@@ -1,0 +1,132 @@
+\section{Propagation trees}\label{sec:trees}
+
+Pair probabilities are local: if $C$ resembles both $A$ and $B$, they do not say which of the two passed the text on. We
+therefore explain each story as a whole by a \emph{propagation tree}, in which every node has exactly one parent.
+
+\subsection{Story graph}
+For a story with articles $V$ we build a directed graph with three kinds of nodes: the articles; one node $\Ext_x$ for every external
+source $x$ that an article of the story credits (TTXVN, Reuters, \dots); and a virtual \Root{}. An article whose parent is \Root{} has no
+source inside the story. The edges and their scores are
+\begin{align}
+s(i\to j)&=a\,\ln\frac{p_{ij}}{1-p_{ij}}+b\,\bigl[C(j,i)-C(i,j)\bigr]+c\,\mathbf 1[j\text{ credits the outlet of }i]
+          -d\,\ln(1+\Delta t_{ij}), \label{eq:score}\\
+s(\Ext_x\to j)&=c_{\text{ext}}\ \text{ if } j \text{ credits } x,\qquad s(\Root\to j)=\theta,\qquad s(\Root\to\Ext_x)=0 .
+\end{align}
+The first term is the evidence of the edge model, with $p_{ij}$ clipped to $[0.01,0.99]$. The second prefers as parent the text that contains the
+child, not the reverse; the third rewards an explicit credit; the fourth prefers recent parents ($\Delta t$ in hours). An article edge is allowed
+only for a candidate pair with $t_i<t_j$. The constant $\theta$ is a threshold: an article stays a child of \Root{} if none of its
+incoming edges scores higher. We use $a=\NWa$, $b=\NWb$, $c=\NWc$, $d=\NWd$, $\theta=\NWtheta$, $c_{\text{ext}}=\NWext$. Multiplying all six by a constant
+changes nothing, so only their ratios matter; with $\theta=0$, $a=1$ and no other evidence, an edge is accepted when $p_{ij}>0.5$.
+
+\subsection{Maximum spanning arborescence}
+A \emph{spanning arborescence} rooted at \Root{} is a set of $|V'|-1$ edges that gives each other node exactly one parent and contains no
+cycle. The propagation tree is the one with the largest total score,
+\begin{equation}
+T^*=\arg\max_{T}\ \sum_{(u\to v)\in T}s(u\to v).
+\end{equation}
+
+\begin{prop}\label{prop:dag}
+If all article edges point forward in time, choosing for every node its best incoming edge gives a maximum spanning arborescence.
+\end{prop}
+\begin{proof}
+Any arborescence contains exactly one incoming edge per non-root node, so its score is at most $\sum_{v}\max_u s(u\to v)$, and the greedy
+choice attains this bound. It remains to show that it is an arborescence. Order the nodes as \Root{}, external nodes, articles by publish time.
+Every edge leads from an earlier to a later position, so following parents can never return to a node and must end at \Root{}, the only node
+without a parent.
+\end{proof}
+
+The story graph is then a directed acyclic graph and the tree costs one pass over the edges, $O(|E|)$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\begin{scope}
+\node[rt] (r) at (2.6,2.1) {\Root};
+\node[ext] (x) at (0,1.15) {TTXVN};
+\node[art] (a) at (0,-0.5) {A}; \node[art] (b) at (2.1,-1.7) {B}; \node[art] (c) at (4.4,-0.5) {C}; \node[art] (d) at (5.5,-2.5) {D};
+\draw[->,ink!45,dashed] (r) -- node[lab,pos=.5] {0} (x);
+\draw[->,ink!45,dashed] (r) -- node[lab,pos=.62] {0} (a);
+\draw[->,ink!45,dashed] (r) -- node[lab,pos=.45] {0} (b);
+\draw[->,ink!45,dashed] (r) -- node[lab,pos=.5] {0} (c);
+\draw[->,ink!45,dashed] (r) to[bend left=32] node[lab,pos=.5] {0} (d);
+\draw[->,accent,line width=1pt] (x) -- node[lab] {5.0} (a);
+\draw[->,slate,line width=.8pt] (a) -- node[lab] {2.9} (b);
+\draw[->,slate,line width=.8pt] (a) -- node[lab,pos=.35] {0.9} (c);
+\draw[->,slate,line width=.8pt] (b) -- node[lab] {3.5} (c);
+\draw[->,slate,line width=.8pt] (a) to[bend right=48] node[lab,pos=.55] {$-2.2$} (d);
+\draw[->,slate,line width=.8pt] (c) -- node[lab] {$-1.5$} (d);
+\node[font=\small] at (2.6,-3.75) {(a) story graph with scores};
+\node[font=\scriptsize,anchor=east] at (-0.42,-0.5) {08:00}; \node[font=\scriptsize,anchor=north] at (2.1,-2.05) {08:20};
+\node[font=\scriptsize,anchor=west] at (4.75,-0.45) {08:50}; \node[font=\scriptsize,anchor=west] at (5.85,-2.5) {09:30};
+\end{scope}
+\draw[->,line width=2pt,accent] (7.1,-0.4) -- (8.0,-0.4);
+\begin{scope}[xshift=9.6cm]
+\node[rt] (r) at (1.6,2.1) {\Root};
+\node[ext] (x) at (0.3,0.95) {TTXVN}; \node[art] (d) at (3.2,0.95) {D};
+\node[art] (a) at (0.3,-0.3) {A}; \node[art] (b) at (0.3,-1.5) {B}; \node[art] (c) at (0.3,-2.7) {C};
+\draw[->,ink!60] (r)--(x); \draw[->,ink!60] (r)--(d);
+\draw[->,accent,line width=1.2pt] (x)--(a); \draw[->,teal,line width=1.2pt] (a)--(b); \draw[->,teal,line width=1.2pt] (b)--(c);
+\node[font=\scriptsize,anchor=west,text width=25mm] at (1.15,-0.95) {origin: TTXVN,\\3 articles below it};
+\node[font=\scriptsize,anchor=west,text width=20mm] at (2.75,0.3) {separate report};
+\node[font=\small] at (1.6,-3.75) {(b) propagation tree};
+\end{scope}
+\end{tikzpicture}
+\caption{From story graph to tree (invented example, scores from Equation~\eqref{eq:score}). C takes its text from B, not A, because the two
+texts are closer. No incoming edge of D scores above $\theta=0$, so D is a separate report.}\label{fig:storytree}
+\end{figure}
+
+\subsection{Time tolerance and the Chu--Liu/Edmonds algorithm}
+Publish times are not exact: an editor may update a page, or a site may show the time of the first draft. If the order of two articles is
+wrong, the strict graph contains only the wrong direction, and no score can repair it. We therefore also allow edges \emph{against} the
+time order when $|\Delta t|<\tau$, at a penalty $g$:
+\begin{equation}
+s_\tau(i\to j)=s(i\to j)-g\,\mathbf 1[t_i>t_j],\qquad \tau=\NTolTau\text{ h},\ g=\NTolG .
+\end{equation}
+Content asymmetry and credits can now overrule a small difference in time. Both parameters were chosen on synthetic training stories only
+(Section~\ref{sec:eval}). The price is that the graph may contain cycles, and then the greedy choice can fail. The algorithm of
+\citet{chuliu1965} and \citet{edmonds1967} repairs this: contract each cycle $Z$ of greedy edges into one node $z$, give every edge that enters
+the cycle the score
+\begin{equation}
+s'(u\to z)=s(u\to v)-s(\pi(v)\to v),\qquad v\in Z,\ u\notin Z,
+\end{equation}
+i.e.\ the gain of entering at $v$ minus the loss of $v$'s greedy parent $\pi(v)$, solve the smaller problem, and open the cycle at the node where
+the chosen edge enters. Each contraction removes at least one node, so the running time is $O(|V||E|)$, which is negligible for
+stories of at most \NMaxStory{} articles. Algorithm~\ref{alg:tree} summarises the procedure; tests compare its trees with those of NetworkX~\citep{hagberg2008}.
+
+\begin{algorithm}[t]
+\caption{Propagation tree of one story}\label{alg:tree}
+\small
+\begin{algorithmic}[1]
+\Require articles $V$ with times $t$, candidate pairs with $p_{ij}$ and containments, credits, tolerance $\tau$, penalty $g$
+\State $E\gets\{(\Root\to v,\theta): v\in V\}$
+\For{each external source $x$ credited in the story}
+  \State add $(\Root\to\Ext_x,0)$ and $(\Ext_x\to j,c_{\text{ext}})$ for every $j$ that credits $x$
+\EndFor
+\For{each candidate pair $\{i,j\}\subseteq V$ with $t_i<t_j$}
+  \State add $(i\to j,\ s(i\to j))$ \Comment{Equation~\eqref{eq:score}}
+  \If{$t_j-t_i<\tau$} add $(j\to i,\ s(j\to i)-g)$ \EndIf
+\EndFor
+\State \Return \Call{MaxArborescence}{$E$}
+\Statex
+\Function{MaxArborescence}{$E$}
+  \State $\pi(v)\gets\arg\max_u s(u\to v)$ for every node $v\neq\Root$
+  \If{$\pi$ contains no cycle} \Return $\pi$ \EndIf
+  \State contract a cycle $Z$ of $\pi$ into $z$; for $v\in Z$, $u\notin Z$: $s'(u\to z)\gets s(u\to v)-s(\pi(v)\to v)$
+  \State $\pi'\gets$ \Call{MaxArborescence}{$E'$}; let $(u\to v)$ be the original edge behind $\pi'(z)$
+  \State \Return $\pi'$ with $z$ expanded: $v$ gets parent $u$, all other nodes of $Z$ keep $\pi$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Origin of a story}
+The children of \Root{} are the starting points of the story. The \emph{origin} is the one with the most articles in its subtree
+(ties: the earliest); other children are separate reports. For ranking measures all nodes are ordered by subtree size, then time. An
+external node carries the time just before its first crediting article. The corpus gives \NEdges{} tree edges: \NEdgesArt{} between
+articles, \NEdgesExt{} from external sources, and \NEdgesRoot{} from \Root{}. Figure~\ref{fig:realtree} shows a real example.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.84\textwidth]{figures/real_tree.pdf}
+\caption{Propagation tree of a real story with \NExArticles{} articles in \NExOutlets{} outlets. Terracotta edges are credited, blue ones not; a hollow circle is a
+separate report. The origin \NExExt{} reaches \NExCasc{} articles.}\label{fig:realtree}
+\end{figure}

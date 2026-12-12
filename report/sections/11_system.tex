@@ -1,0 +1,17 @@
+\FloatBarrier
+\section{System}\label{sec:system}
+
+All results live in one SQLite database with tables for articles, credits, pairs, stories and tree edges, and each step of Figure~\ref{fig:pipeline} is a Python script that reads and writes these
+tables. The pipeline is thus restartable at any point and reproducible from the crawl onwards with fixed random seeds. We use scikit-learn~\citep{pedregosa2011}, NetworkX~\citep{hagberg2008} and
+datasketch; the tree construction, the story-level PageRank and HITS, and the evaluation are our own code, covered by unit tests.
+
+An interactive dashboard (Streamlit, Figure~\ref{fig:dash}) presents the results to a non-technical user. The user can search for a story and see its timeline and propagation tree, inspect the pair behind an edge with its
+similarity scores, explore the outlet network and rankings with adjustable filters, and compare cascades by section and type of origin. It shows titles, times and links to the original pages, never
+full article texts.
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.50\textwidth}\includegraphics[width=\linewidth]{figures/dashboard_story.png}\caption{story explorer: tree of the story in Figure~\ref{fig:realtree}}\end{subfigure}\hfill
+\begin{subfigure}[b]{0.47\textwidth}\includegraphics[width=\linewidth]{figures/dashboard_network.png}\caption{outlet network}\end{subfigure}
+\caption{Two views of the dashboard (user interface in Vietnamese). Node colours stand for outlets in (a) and for communities in (b). In (a), solid blue edges are credited, dashed orange edges are not.}\label{fig:dash}
+\end{figure}

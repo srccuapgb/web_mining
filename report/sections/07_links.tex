@@ -1,0 +1,85 @@
+\section{Link analysis of the outlet network}\label{sec:links}
+
+\subsection{Flow graph and citation graph}
+The trees of all stories are added up. In the weighted \emph{flow graph} $F$, $f_{AB}$ is the number of tree edges from an article of outlet $A$
+(or an external source $A$) to an article of outlet $B$. Text flows along the edges of $F$. Link analysis, however, rewards nodes that are
+\emph{pointed to}, so we reverse all edges: in the \emph{citation graph} $R$ an edge $B\to A$ of weight $w_{BA}=f_{AB}$ means that
+$B$ used text that $A$ had before (Figure~\ref{fig:flowcite}). $R$ plays the role of the hyperlink graph, and a high score means ``source of text''.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[n/.style={circle,draw=teal,fill=teal!15,minimum size=9mm,inner sep=0pt,font=\small}]
+\foreach \k/\dx/\lbl in {0/0/(a) flow graph $F$: text moves from $A$ to $B$,1/8.3/(b) citation graph $R$: $B$ ``cites'' $A$}
+ {\begin{scope}[xshift=\dx cm]
+ \node[ext] (w\k) at (0,0) {wire}; \node[n] (a\k) at (2.6,0.75) {$O_1$}; \node[n] (b\k) at (2.6,-0.75) {$O_2$}; \node[n] (c\k) at (4.9,0) {$O_3$};
+ \node[font=\small] at (2.4,-1.75) {\lbl};\end{scope}}
+\draw[->,slate,line width=2.2pt] (w0)--node[lab]{40}(a0); \draw[->,slate,line width=1pt] (w0)--node[lab]{10}(b0);
+\draw[->,slate,line width=1.4pt] (a0)--node[lab]{20}(b0); \draw[->,slate,line width=1.2pt] (a0)--node[lab]{15}(c0); \draw[->,slate,line width=.8pt] (b0)--node[lab]{5}(c0);
+\draw[->,accent,line width=2.2pt] (a1)--node[lab]{40}(w1); \draw[->,accent,line width=1pt] (b1)--node[lab]{10}(w1);
+\draw[->,accent,line width=1.4pt] (b1)--node[lab]{20}(a1); \draw[->,accent,line width=1.2pt] (c1)--node[lab]{15}(a1); \draw[->,accent,line width=.8pt] (c1)--node[lab]{5}(b1);
+\end{tikzpicture}
+\caption{Tree edges are summed into a flow graph; its reverse is the input of PageRank and HITS.}\label{fig:flowcite}
+\end{figure}
+
+\subsection{Ranking measures}
+\paragraph{PageRank} A random reader follows the references of $R$ in proportion to their weight and jumps to a random node with probability
+$1-\alpha$~\citep{page1999}. With $n$ nodes, $s_u=\sum_v w_{uv}$ and $D=\{u:s_u=0\}$ the dangling nodes (external sources cite nobody),
+\begin{equation}\label{eq:pr}
+\mathrm{PR}(v)=\frac{1-\alpha}{n}+\alpha\Biggl[\,\sum_{u:\,w_{uv}>0}\frac{w_{uv}}{s_u}\,\mathrm{PR}(u)+\frac1n\sum_{u\in D}\mathrm{PR}(u)\Biggr],\qquad \alpha=0.85 .
+\end{equation}
+The last term spreads the mass of dangling nodes evenly; without it the probability would leak out. The process is an
+ergodic Markov chain, so the power iteration converges to a unique solution.
+
+\paragraph{HITS} A good hub cites good authorities, and vice versa~\citep{kleinberg1999}. With the weight matrix $W=(w_{uv})$ of $R$,
+\begin{equation}
+\mathbf a\propto W^\top\mathbf h,\qquad \mathbf h\propto W\mathbf a,
+\end{equation}
+so $\mathbf a$ and $\mathbf h$ are the principal eigenvectors of $W^\top W$ and $WW^\top$; we scale each to sum 1. Here an
+authority is a \emph{source} and a hub is an outlet that \emph{collects} text from strong sources. HITS concentrates on the most densely
+linked part of a graph, so one very heavy edge can dominate it.
+
+\paragraph{Prestige} Weighted \emph{degree prestige} is the share of all edge weight in $R$ that points to $v$, i.e.\ $\sum_u w_{uv}/\sum_{x,y}w_{xy}$.
+\emph{Proximity prestige}~\citep{liu2011} also counts indirect use. With $I_v$ the set of nodes that can reach $v$ in $R$,
+\begin{equation}
+P_P(v)=\frac{|I_v|/(n-1)}{\sum_{u\in I_v}d(u,v)/|I_v|},\qquad d\text{ from edge lengths } \ell_{uv}=\max(w)/w_{uv},
+\end{equation}
+so strongly connected nodes are close to each other.
+
+\paragraph{Betweenness and closeness} \emph{Betweenness}~\citep{freeman1977} finds relays, nodes on many shortest paths,
+$C_B(v)=\sum_{s\ne v\ne t}\sigma_{st}(v)/\sigma_{st}$, divided by $(n-1)(n-2)$, where $\sigma_{st}$ counts the shortest paths from $s$ to $t$ and $\sigma_{st}(v)$ those
+through $v$. \emph{Closeness}, the inverse mean distance to the reachable nodes, is computed on the undirected graph. Both use the lengths $\ell$.
+
+\paragraph{Order of publication} Two simple measures need no tree. The \emph{first-share} is the share of an outlet's stories that it published
+first. The \emph{Borda score}~\citep{dwork2001} averages over stories with $k$ outlets: the $r$-th outlet to publish ($r=0,1,\dots$) receives $(k-1-r)/(k-1)$.
+Rankings are compared with Kendall's $\tau_b$~\citep{kendall1938}: with $c$ concordant and $d$ discordant pairs and $n_x$, $n_y$ the pairs not tied in $x$ and in $y$,
+$\tau_b=(c-d)/\sqrt{n_x n_y}$.
+
+\paragraph{Credits} The \emph{credit-deficit index} $\mathrm{CDI}(o)$ is the share of the article edges leaving outlet $o$ whose receiving article does not
+credit $o$.
+
+\subsection{Communities}\label{sec:comm}
+For community detection we drop external nodes and the direction: $A_{ij}=f_{ij}+f_{ji}$ between the nine outlets, $k_i=\sum_jA_{ij}$, $2m=\sum_ik_i$. The quality of a
+partition $c$ is its modularity~\citep{newman2004,newman2004w}, the weight inside communities minus the weight expected if edges were placed at random
+with the same strengths:
+\begin{equation}
+Q=\frac1{2m}\sum_{i,j}\Bigl[A_{ij}-\frac{k_ik_j}{2m}\Bigr]\mathbf 1[c_i=c_j].
+\end{equation}
+
+\begin{itemize}
+\item \textbf{Louvain}~\citep{blondel2008} moves single nodes greedily, then merges communities into nodes and repeats. Moving an isolated node $i$ into
+community $C$ changes $Q$ by $\Delta Q=\dfrac{k_{i,C}}{m}-\dfrac{k_i\sum_{j\in C}k_j}{2m^2}$, with $k_{i,C}$ the weight between $i$ and $C$.
+\item \textbf{Girvan--Newman}~\citep{girvan2002} works top-down. It removes the edge with the highest edge betweenness, recomputes, and continues; the components that
+appear form a hierarchy, and we keep the level with the highest $Q$. For weighted graphs betweenness is divided by the edge
+weight~\citep{newman2004w}, so that strong ties are cut last.
+\item \textbf{Kernighan--Lin}~\citep{kernighan1970} finds a balanced split into two halves with a small cut. If $D_v$ is the weight of $v$
+to the other half minus its weight to its own half, swapping $a$ and $b$ reduces the cut by $D_a+D_b-2A_{ab}$; each pass performs the best sequence of swaps.
+\end{itemize}
+
+We compare each partition $X$ with the four ownership types $Y$ by normalised mutual information and by the adjusted Rand index~\citep{hubert1985}, where
+$n_{xy}$, $a_x$, $b_y$ are the cell, row and column counts of the contingency table and $n=9$:
+\begin{equation}
+\mathrm{NMI}=\frac{2\,I(X;Y)}{H(X)+H(Y)},\qquad
+\mathrm{ARI}=\frac{\sum_{xy}\binom{n_{xy}}2-E}{\tfrac12\bigl[\sum_x\binom{a_x}2+\sum_y\binom{b_y}2\bigr]-E},\quad
+E=\frac{\sum_x\binom{a_x}2\sum_y\binom{b_y}2}{\binom n2}.
+\end{equation}
+ARI is 0 on average for random partitions; NMI is not, and it grows with the number of communities, so ARI is the safer measure for nine nodes.

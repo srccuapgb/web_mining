@@ -1,0 +1,62 @@
+\section{Evaluation design}\label{sec:eval}
+
+\subsection{Labelled pairs and stories}
+The group members labelled \NGoldPairs{} candidate pairs and \NGoldStories{} stories; \NPairsShared{} pairs and \NStoryShared{} stories carry three votes, the others one vote. A
+pair receives one of five labels (\emph{verbatim}, \emph{near copy}, \emph{rewrite}, \emph{same event}, \emph{unrelated}), and for \emph{same event} also whether both articles
+use a common source, such as the same press release. This gives three nested yes/no targets:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{derived} & verbatim, near copy or rewrite: $B$ was made from $A$\\
+\textbf{text propagation} & derived, or same event with a common source (the meaning of an edge)\\
+\textbf{same story} & every label except unrelated\\
+\bottomrule
+\end{tabular}
+\end{center}
+A target is positive if more than half of the votes say so. For a story, the label is its origin: one of its articles, an external source, or \emph{unclear} if the
+articles have no single origin.
+
+A random sample would contain mostly easy pairs with little shared text. We therefore sample within 20 strata (five classes of containment $\times$ four classes of
+cosine) and give a pair of stratum $h$ the weight $N_h/n_h$, the number of candidate pairs it stands for. Shares of the whole population use these weights:
+$\hat\pi=\sum_h N_h\,\bar y_h/\sum_hN_h$ with $\sum_hN_h=\NPopPairs$. The stories are sampled from those with at least three outlets, stratified by size.
+
+\paragraph{Agreement} For two raters we use Cohen's $\kappa$~\citep{cohen1960}, for three Fleiss' $\kappa$~\citep{fleiss1971}. Both compare the observed agreement with the
+agreement expected by chance:
+\begin{equation}
+\kappa=\frac{\bar P-\bar P_e}{1-\bar P_e};\qquad
+\text{Fleiss: } \bar P=\frac1N\sum_{i=1}^N\frac{\sum_kn_{ik}^2-m}{m(m-1)},\quad \bar P_e=\sum_k\Bigl(\frac1{Nm}\sum_in_{ik}\Bigr)^2,
+\end{equation}
+with $n_{ik}$ votes for class $k$ on item $i$ and $m$ votes per item. For Cohen's $\kappa$, $\bar P$ is the share of items with equal votes and $\bar P_e=\sum_kq_{1k}q_{2k}$ with
+the class frequencies $q$ of the two raters.
+
+\subsection{Measures}
+\paragraph{Pairs} At the threshold 0.5 we report precision $P=\frac{TP}{TP+FP}$, recall $R=\frac{TP}{TP+FN}$ and $F_1=\frac{2PR}{P+R}$. The ROC curve shows all thresholds at
+once; its area is the probability that a random positive pair scores higher than a random negative one~\citep{fawcett2006},
+\begin{equation}
+\mathrm{AUC}=\PP(s^+>s^-)+\tfrac12\PP(s^+=s^-).
+\end{equation}
+Our model is compared with the single scores cosine, Jaccard similarity and containment.
+
+\paragraph{Origins} Each method ranks the nodes of a story. With $r_q$ the rank of the labelled origin of story $q$ (and $1/r_q=0$ if it is not a node of the graph),
+\begin{equation}
+\mathrm{Acc@1}=\frac1{|Q|}\sum_{q}\mathbf 1[r_q=1],\qquad \mathrm{MRR}=\frac1{|Q|}\sum_q\frac1{r_q}.
+\end{equation}
+
+\paragraph{Uncertainty} Confidence intervals are percentile bootstrap intervals~\citep{efron1979}: draw $B=1000$ samples of the same size with replacement from the pairs (for shares:
+within each stratum) or stories, recompute the measure, and take the 2.5th and 97.5th percentiles.
+
+\subsection{Timestamp-noise experiment}\label{sec:noise}
+To test how much each method relies on exact times, we add Gaussian noise $t_i'=t_i+\varepsilon_i$, $\varepsilon_i\sim\mathcal N(0,\sigma^2)$ with $\sigma\in\{0,5,15,30,60\}$ minutes,
+rebuild all graphs, and average over \NSynthReps{} repetitions. The methods are:
+\begin{itemize}
+\item \textbf{First published}: the earliest article. \textbf{First published + credit}: if that article credits an external source, the source.
+\item \textbf{Most credited source}: the external source that most articles of the story credit, otherwise the earliest article. No tree is needed.
+\item \textbf{Borda outlet prior}: the article of the outlet with the highest Borda score.
+\item \textbf{PageRank} and \textbf{HITS authority} on the citation graph of the story, with edge weights $p_{ij}$ and weight 1 for credits.
+\item \textbf{Arborescence}, strict and with time tolerance: the origin of the propagation tree.
+\end{itemize}
+
+\paragraph{Synthetic stories} Real origins are partly unobservable, so we also generate \NSynthTrain{} training and \NSynthTest{} test stories with known trees. Outlets have roles (originator, wire,
+copier, aggregator) and prefer sources of their own group; a child keeps 85--100\%, 50--85\% or 10--30\% of its parent's shingles; delays are log-normal; each outlet has
+its own probability of giving credit; and some timestamps are wrong. The tree parameters for this experiment, and $\tau$ and $g$ everywhere, are chosen on the training stories. The generator shares
+assumptions with the method, so these results show what is possible when the assumptions hold, not how often they hold.

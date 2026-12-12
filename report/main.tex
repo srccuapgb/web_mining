@@ -1,0 +1,77 @@
+% Built by report/build.sh (tectonic) -> Group10_Finalreport.pdf
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2.25cm,top=2.1cm,bottom=2.2cm]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{libertinus-otf}
+\usepackage{microtype}
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{teal}{HTML}{2F6F73}
+\definecolor{slate}{HTML}{4A6583}
+\definecolor{accent}{HTML}{C9785D}
+\definecolor{sand}{HTML}{E9E3D6}
+\definecolor{ink}{HTML}{2B3440}
+\usepackage{graphicx,booktabs,array,tabularx,enumitem,caption,subcaption,float}
+\usepackage{titlesec,placeins}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,decorations.pathreplacing,shapes.geometric}
+\usepackage[colorlinks,linkcolor=teal,citecolor=teal,urlcolor=accent,
+  pdftitle={The Fingerprints of News},pdfauthor={Group 10}]{hyperref}
+
+\titleformat{\section}{\large\bfseries\color{teal}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.6em}{}
+\titleformat{\paragraph}[runin]{\normalfont\bfseries\color{slate}}{}{0pt}{}[.]
+\titlespacing*{\section}{0pt}{13pt plus 3pt minus 2pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 2pt}{3pt}
+\titlespacing*{\paragraph}{0pt}{5pt plus 2pt minus 1pt}{0.6em}
+\captionsetup{font=small,labelfont={bf,color=teal},skip=5pt}
+\setlist{nosep,leftmargin=1.5em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\textfloatsep}{11pt plus 3pt minus 3pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\bibsep}{2pt plus 1pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setlength{\aboverulesep}{0.3ex}\setlength{\belowrulesep}{0.5ex}
+\emergencystretch=1.5em
+
+\newtheorem{prop}{Proposition}
+\newcommand{\Root}{\textsc{root}}
+\newcommand{\Ext}{\textsc{ext}}
+\newcommand{\PP}{\operatorname{P}}
+\newcommand{\code}[1]{{\ttfamily\small #1}}
+\newcommand{\tab}[1]{\input{generated/tab_#1}}
+\input{generated/numbers}
+\tikzset{every picture/.style={color=ink},
+  >={Stealth[length=2mm]},
+  art/.style={circle,draw=teal,fill=teal,text=white,inner sep=0pt,minimum size=6.5mm,font=\small\bfseries},
+  ext/.style={rectangle,rounded corners=1.5pt,draw=accent,fill=accent,text=white,inner sep=3pt,font=\small\bfseries},
+  rt/.style={rectangle,rounded corners=1.5pt,draw=ink,fill=sand,inner sep=3pt,font=\small},
+  lab/.style={font=\scriptsize,fill=white,inner sep=1pt}}
+
+\begin{document}
+\color{ink}
+\input{sections/00_front}
+\input{sections/01_introduction}
+\input{sections/02_related}
+\input{sections/03_corpus}
+\input{sections/04_similarity}
+\input{sections/05_edge_model}
+\input{sections/06_trees}
+\input{sections/07_links}
+\input{sections/08_cascades}
+\input{sections/09_evaluation}
+\input{sections/10_results}
+\input{sections/11_system}
+\input{sections/12_discussion}
+\input{sections/13_conclusion}
+
+{\small
+\bibliographystyle{abbrvnat}
+\bibliography{refs}}
+\end{document}

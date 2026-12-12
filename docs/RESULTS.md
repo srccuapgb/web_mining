@@ -55,8 +55,9 @@ an article stay in one fold. AUC, unweighted, with 95% bootstrap CI:
 | text propagation (150) | **0.849** [0.80, 0.89] | 0.814 [0.76, 0.86] | 0.838 [0.79, 0.88] | 0.828 [0.78, 0.87] |
 | derived (29) | 0.907 [0.84, 0.96] | **0.928** [0.88, 0.97] | 0.850 [0.77, 0.92] | 0.890 [0.82, 0.95] |
 
-- The factor P(same story) alone reaches AUC 0.928 on "same story" (cosine 0.937).
-- The model **matches the best single feature on each target but does not beat it**: the CIs overlap. Its benefit is one
+- The factor P(same story) alone reaches AUC 0.928 on "same story" (cosine 0.937); the product does not (0.819), because
+  it is low for same-story pairs without shared text.
+- The model **matches the best single feature on these two targets but does not beat it**: the CIs overlap. Its benefit is one
   probability that works for both targets, while cosine is weaker on "derived" and containment on "propagation".
 - For text propagation at p ≥ 0.5: precision 0.81, recall 0.73, F1 0.77. With the stratum weights: AUC 0.785, precision 0.76,
   recall 0.57, because pairs with little shared text are more common in the population than in the sample.
@@ -111,11 +112,13 @@ Acc@1:
 |---|---:|---:|
 | first published | 0.67 | 0.39 |
 | first published + credits | 0.91 | 0.57 |
+| most-credited source, else first published | 0.93 | 0.65 |
 | PageRank (story graph) | 0.91 | 0.61 |
 | arborescence | 0.89 | 0.62 |
 | **arborescence + time tolerance** | **0.93** | **0.81** |
 
-Only the tolerance makes the tree robust; the plain tree degrades like PageRank. Details: [Step 4](steps/04_graph_analysis.md).
+Without noise, counting credits is as good as the best tree. Only the tolerance makes the tree robust to noise; the plain tree
+degrades like PageRank. Details: [Step 4](steps/04_graph_analysis.md).
 
 **Gold story origins.** The 80 stories are sampled from the 1,979 stories with at least 3 outlets:
 

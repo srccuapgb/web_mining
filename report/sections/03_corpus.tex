@@ -1,0 +1,45 @@
+\section{Crawling and corpus}\label{sec:corpus}
+
+\subsection{Finding and fetching pages}
+The frontier is built from the sites' own indexes. Eight outlets publish XML sitemaps per day or month; for VnExpress we walk
+the dated category listings. The \code{lastmod} field only preselects URLs, because editors touch pages later: the publish time
+that the analysis uses is read from the article page (JSON-LD or meta tags) and normalised to UTC+7. Video, photo, podcast and
+long-form pages are skipped, since their text is not comparable.
+
+Politeness follows the Robots Exclusion Protocol~\citep{rfc9309}. Every URL is checked against \code{robots.txt}. Each
+domain has exactly one worker, which sends one request at a time and waits
+\begin{equation}
+\delta = \max(1.5\,\text{s},\ \text{Crawl-delay of the site})
+\end{equation}
+between requests (20\,s for VOV, whose crawl is therefore limited to its five main sections). Different domains run in
+parallel, so the crawl is fast overall while no server sees more than one connection. Network errors, HTTP 429 and 5xx answers are
+tried at most three times with back-off waits of 15\,s and 45\,s; other errors are final. Every URL is stored with its fetch status,
+which makes the crawl resumable and lets us report what is missing.
+
+\subsection{Extraction and cleaning}
+Main text is extracted with Trafilatura~\citep{barbaresi2021}. We then apply Unicode NFC normalisation, so that the two
+encodings of a Vietnamese letter such as ``ế'' compare equal, decode HTML entities, collapse whitespace and remove
+site boilerplate such as hotline and newsletter lines. The last lines of the article are kept separately, because they often
+contain the credit. Tokens are lower-case word characters. In Vietnamese a space separates \emph{syllables}, not words
+(\emph{bệnh viện}, ``hospital'', is two tokens), but we use no word segmenter: bigrams and 5-token shingles cover
+multi-syllable words anyway.
+
+Reposts inside one outlet would count as extra articles. Two articles of the same outlet, at most \NDupDays{} days apart, with a Jaccard
+similarity of at least \NDupThr{} (Section~\ref{sec:minhash}) are merged with union--find, and the earliest is kept.
+
+\subsection{Corpus}
+The crawl covers 9 November to 7 December 2026. Table~\ref{tab:corpus} lists the outlets; ownership types are taken from
+the governing body of each outlet. Of \NUrls{} URLs, \NArticles{} gave usable text and \NUsed{} remain after removing
+\NDups{} duplicates. Output follows the working week (Figure~\ref{fig:days}), with a clear dip at weekends for all outlets.
+
+\begin{table}[t]
+\centering\small
+\caption{Corpus by outlet. The last column counts articles in stories that at least two outlets cover.}\label{tab:corpus}
+\tab{corpus}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/corpus_days.pdf}
+\caption{Articles with text per day and outlet.}\label{fig:days}
+\end{figure}
