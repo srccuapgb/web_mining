@@ -6,8 +6,8 @@ tables. The pipeline is thus restartable at any point and reproducible from the 
 datasketch; the tree construction, the story-level PageRank and HITS, and the evaluation are our own code, covered by unit tests.
 
 An interactive dashboard (Streamlit, Figure~\ref{fig:dash}) presents the results to a non-technical user. The user can search for a story and see its timeline and propagation tree, inspect the pair behind an edge with its
-similarity scores, explore the outlet network and rankings with adjustable filters, and compare cascades by section and type of origin. It shows titles, times and links to the original pages, never
-full article texts.
+similarity scores, explore the outlet network and rankings with adjustable filters, and compare cascades by section and type of origin. It runs locally on the group's database: article texts appear only in the side-by-side view of a pair, with shared
+sentences highlighted, and are not published.
 
 \begin{figure}[!htb]
 \centering

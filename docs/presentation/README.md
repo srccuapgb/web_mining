@@ -1,8 +1,10 @@
 # Slides
 
-`phase_b_presentation.pptx` — 14-slide draft for the final presentation (English, 16:9), built from the final-crawl
-results in [../RESULTS.md](../RESULTS.md). Charts are native PowerPoint charts, so numbers can be edited directly.
-Speaker notes name the presenter of each slide, following [../TEAM_PLAN.md](../TEAM_PLAN.md).
+| File | Content |
+|---|---|
+| [Group10_Slide.pdf](Group10_Slide.pdf) | the presentation, 14 slides for 10 minutes |
+| [Group10_Slide.pptx](Group10_Slide.pptx) | editable source with native charts and diagrams, and speaker notes |
+| [DEMO_SCRIPT.md](DEMO_SCRIPT.md) | timing, dashboard demo and likely questions (Vietnamese) |
 
-Slides 5, 6, 12 and 13 were updated with the gold-set results on 2026-12-13. Still to do by the presenter: dashboard
-screenshots, and the course template if there is one.
+Present from the PDF. The PPTX uses the font Avenir Next, which ships with macOS; other systems replace it.
+All numbers come from `data/results/`, `data/results_synth/` and `report/generated/synth_noise_experiment.csv`.
