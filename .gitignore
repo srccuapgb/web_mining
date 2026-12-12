@@ -10,3 +10,5 @@ slides/
 *.db-shm
 .pytest_cache/
 .DS_Store
+
+build/
