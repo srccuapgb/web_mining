@@ -10,10 +10,12 @@
 
 Annotators:
 - `human:legacy`: 194 Phase A human labels. They are real human labels but **not blind** (the annotators saw overlap scores).
-- `agent:llm-a1…a4` (pairs) and `agent:llm-s1, s2` (stories): **provisional** labels from LLM annotators following
-  [docs/annotation_guideline.md](../docs/annotation_guideline.md). They are used only for development, not as gold.
+- `agent:llm-a1…a4` (pairs) and `agent:llm-s1, s2` (stories): labels from LLM annotators following
+  [docs/annotation_guideline.md](../docs/annotation_guideline.md). They are used only for training, not as gold.
+- `human:slot1…slot4`: the team's gold labels (13 Dec 2026). Slot 4 has no rows for the shared items, because that part of its
+  file is identical to slot 1 (D13 in [docs/DECISIONS.md](../docs/DECISIONS.md)). `unclear` = no single origin.
 
-The gold samples are labelled with the app in [docs/LABELLING.md](../docs/LABELLING.md).
+The gold samples were labelled in Excel workbooks, see [docs/LABELLING.md](../docs/LABELLING.md).
 
 Story ids change when `make_pairs_v2.py` is rerun. Use `stories_snapshot.csv` with
 `analysis/remap_story_labels.py` to map story labels to the current stories (D11).

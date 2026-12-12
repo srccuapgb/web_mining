@@ -1,7 +1,18 @@
 # Kế hoạch hoàn thành project — phân công nhóm 10
 
-Phần code, dữ liệu và kết quả trên toàn bộ crawl đã xong (PR #1). Phần còn lại cần người làm:
-**gán nhãn gold**, kiểm chứng một số thông tin, hoàn thiện báo cáo và chuẩn bị thuyết trình.
+**Cập nhật 13/12:** PR #1 đã merge. Nhãn gold đã nhận đủ 4 file, đã import và đánh giá xong; RESULTS, REPORT và slide đã có số mới.
+
+**Việc còn lại, cần người làm:**
+
+| # | Việc | Ai |
+|---|---|---|
+| 1 | **Xác nhận cách điền hai file slot 1 và slot 4** ([DECISIONS.md](DECISIONS.md) D13): phần chung của hai file giống nhau hoàn toàn. Nếu có dùng công cụ/AI để chọn nhãn thì phải ghi trong báo cáo, và một trong hai người nên gán lại độc lập phần chung (100 cặp, 20 story) | Ngọc Anh, Gia Bảo |
+| 2 | Điền các chỗ ⟨confirm⟩ trong [REPORT.md](REPORT.md), thêm phần Phase A vào Team contributions | Thuỳ Linh, cả nhóm |
+| 3 | Kiểm tra lại bảng D12, nhất là Thanh Niên và VnExpress | Mai Dương |
+| 4 | Chỉnh slide theo yêu cầu của môn, thêm ảnh dashboard, tập demo | Gia Bảo |
+| 5 | Hỏi giảng viên về định dạng nộp và thời lượng trình bày | Thuỳ Linh |
+
+Các mục bên dưới là kế hoạch ban đầu (11/12).
 
 ## 1. Phân công
 
@@ -27,7 +38,7 @@ xấp xỉ nhau. Mỗi người nên đọc kỹ doc của phần mình phụ tr
 
 ## 3. Hướng dẫn chung về git
 
-Mỗi người commit **bằng tài khoản của mình** lên nhánh `phase-b` (PR #1 tự cập nhật):
+Mỗi người commit **bằng tài khoản của mình** lên nhánh `phase-b` (PR #1 đã merge, thay đổi mới cần PR mới vào `main`):
 
 ```bash
 git clone https://github.com/srccuapgb/web_mining.git && cd web_mining
@@ -60,10 +71,9 @@ python analysis/label_package.py import data/gold/returned/*.db
 python analysis/agreement.py report          # κ người–người (overlap) và người–LLM
 python analysis/agreement.py adjudicate      # nhãn chốt theo đa số
 python analysis/agreement.py scores          # AUC/F1 các đặc trưng trên nhãn người
-ORIGIN_ANNOTATORS="human:*" bash scripts/run_pipeline.sh
+bash scripts/run_pipeline.sh                 # mặc định dùng nhãn human:*, gồm gold_eval.py
 ```
-Sau đó cập nhật các số có đánh dấu ⟨prov⟩ trong [REPORT.md](REPORT.md) và bảng RQ1/RQ2 trong [RESULTS.md](RESULTS.md)
-(có thể nhờ trợ lý code làm bước này), commit và push. Cuối cùng merge PR #1 khi cả nhóm đã duyệt.
+Đã làm xong ngày 13/12, gồm cả cập nhật số trong [REPORT.md](REPORT.md) và [RESULTS.md](RESULTS.md).
 
 ### 4.3 Rà soát nhóm chủ quản — Mai Dương
 Phần tra cứu đã làm xong (ngày 11/12): cơ quan chủ quản lấy từ chân trang của từng báo, ghi trong `config/outlets.yaml`
@@ -81,10 +91,10 @@ Phần tra cứu đã làm xong (ngày 11/12): cơ quan chủ quản lấy từ 
 ### 4.4 Biên tập báo cáo — Thuỳ Linh
 1. Đọc [REPORT.md](REPORT.md) từ đầu đến cuối; sửa văn phong, thống nhất thuật ngữ (dùng "text propagation", không dùng "copying").
 2. Điền mục **Team contributions** theo bảng phân công ở trên và phần đã làm ở Phase A.
-3. Thu góp ý của cả nhóm về D1–D11 trong [DECISIONS.md](DECISIONS.md) (đồng ý / sửa), ghi lại ở cuối file.
+3. Thu góp ý của cả nhóm về D1–D13 trong [DECISIONS.md](DECISIONS.md) (đồng ý / sửa), ghi lại ở cuối file.
 4. Hỏi giảng viên/đề bài về định dạng nộp (PDF, số trang, template). Nếu cần PDF: chuyển Markdown → Word/PDF bằng
    pandoc hoặc dán vào template của môn.
-5. Sau đợt 2, thay các số ⟨prov⟩ (nếu Ngọc Anh chưa làm) và bỏ chữ "draft" ở đầu báo cáo.
+5. Điền các chỗ ⟨confirm⟩ và bỏ chữ "draft" ở đầu báo cáo.
 
 ### 4.5 Slide và demo — Gia Bảo
 1. Bản nháp 14 slide (tiếng Anh, số liệu cuối, biểu đồ PowerPoint gốc, speaker notes ghi người trình bày) đã có ở
@@ -93,7 +103,7 @@ Phần tra cứu đã làm xong (ngày 11/12): cơ quan chủ quản lấy từ 
 2. Demo dashboard chạy trên máy Ngọc Anh (máy có database): `streamlit run app/dashboard.py`. Chọn sẵn 2 story
    minh hoạ: một story bắt nguồn từ TTXVN, một story bắt nguồn từ một báo; chụp màn hình dự phòng phòng khi demo lỗi.
 3. Kịch bản demo 3 phút: Tổng quan → Câu chuyện (cây lan truyền) → So sánh cặp bài (câu trùng được tô) → Mạng lưới.
-4. Sau đợt 2 (nhãn người), cập nhật slide 6, 12, 13 theo số mới (xem [presentation/README.md](presentation/README.md)).
+4. Slide 5, 6, 12, 13 đã cập nhật theo nhãn gold (13/12).
 
 ## 5. Câu hỏi thường gặp khi bảo vệ (mỗi người chuẩn bị phần của mình)
 
@@ -101,6 +111,7 @@ Phần tra cứu đã làm xong (ngày 11/12): cơ quan chủ quản lấy từ 
 |---|---|---|
 | Vì sao không dùng "ai đăng trước"? | Giờ đăng lệch vài phút, và nguồn gốc thường là TTXVN/thông cáo chứ không phải báo đăng đầu; xem RQ2 | Bảo |
 | Cạnh có nghĩa là "chép bài" không? | Không: là "lan truyền văn bản"; không phân biệt được chép trực tiếp với cùng lấy thông cáo (D9) | Ngọc Anh |
-| Nhãn LLM có đáng tin không? | Chỉ dùng tạm; κ cao vì cùng một mô hình; kết quả cuối dùng nhãn người gán mù | Ngọc Anh |
+| Nhãn LLM có đáng tin không? | Chỉ dùng để huấn luyện; κ cao vì cùng một mô hình; đánh giá dùng bộ gold của nhóm (D13) | Ngọc Anh |
+| Vì sao Acc@1 trên dữ liệu thật chỉ 0.16? | Trần là 0.21: 34/43 nguồn gốc là thông cáo không có trong đồ thị. Trong 9 story có nguồn gốc trong đồ thị, thuật toán đúng 7 | Bảo |
 | Vì sao không dùng GNN? | Đồ thị tòa soạn chỉ 9 nút; đặc trưng cặp bài đã được edge model dùng hết | Linh |
 | Crawl có hợp lệ không? | Tuân thủ robots.txt (VOV 20 s), giãn cách, không công bố nội dung bài | Dương |

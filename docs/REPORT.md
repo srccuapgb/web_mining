@@ -2,9 +2,8 @@
 
 IT4868E Web Mining, semester 20261 — Group 10 — final report (draft)
 
-> Corpus and network numbers come from the complete crawl (2026-12-11). Numbers marked ⟨prov⟩ depend on
-> provisional labels (LLM annotators, non-blind Phase A labels) and will be recomputed on the blind human gold set
-> ([LABELLING.md](LABELLING.md)). Full tables: [RESULTS.md](RESULTS.md).
+> Corpus and network numbers come from the complete crawl (2026-12-11); label-based numbers come from the gold set of
+> 2026-12-13. ⟨confirm⟩ marks statements the team must confirm before submission. Full tables: [RESULTS.md](RESULTS.md).
 
 ## Abstract
 
@@ -16,7 +15,9 @@ source nodes. For each multi-outlet story we reconstruct a propagation tree as a
 The trees are aggregated into an outlet-level citation graph and analysed with PageRank, HITS, prestige measures,
 community detection and cascade statistics. On synthetic data with known trees, the arborescence with a time
 tolerance keeps 0.81 origin accuracy under 60-minute timestamp noise, against 0.39 for "first published".
-On real data, TTXVN is the main origin and VietnamPlus the main hub, and text propagation between domestic outlets
+On a gold set of 300 pairs and 80 stories, only about 6% of candidate pairs are one outlet's text made from
+another's, while about 54% share text, mostly through a common source; most identifiable story origins are official
+or company releases outside the corpus. In the network, TTXVN is the main origin and VietnamPlus the main hub, and text propagation between domestic outlets
 is almost never credited.
 
 ## 1. Introduction
@@ -119,21 +120,32 @@ Details: [Step 4](steps/04_graph_analysis.md).
 
 | component | ground truth | metrics |
 |---|---|---|
-| edge model | LLM-assisted pair labels; human labels from Phase A; blind human gold set (planned) | ROC-AUC, PR-AUC, F1, 5-fold CV |
-| origin finding | story-origin labels; synthetic truth | Acc@1, MRR, bootstrap 95% CI |
+| edge model | trained on LLM-assisted and Phase A labels; tested on the gold set (300 pairs, not used in training) | ROC-AUC with bootstrap 95% CI, precision, recall, F1 |
+| origin finding | gold story origins (80 stories); synthetic truth | Acc@1, MRR, bootstrap 95% CI |
 | robustness | Gaussian noise σ ∈ {0, 5, 15, 30, 60} min on publish times | Acc@1 vs σ |
 | communities | ownership groups | NMI, ARI, modularity |
 | rankings | — | Kendall τ, Spearman ρ |
+
+**Gold set.** 300 pairs, stratified by containment and cosine, and 80 stories, stratified by size. No similarity score was
+shown. 100 pairs and 20 stories were given to all four annotators, and each annotator also got 50 pairs and 15 stories
+of their own. Majority vote decides; ties go to the less "derived" label. Two returned files were identical on the
+shared part, including free-text notes, so they count as one vote there (D13). ⟨confirm⟩ How these two files were filled in,
+and whether any AI tool was used for labelling.
+Agreement between the three remaining votes is high for "same story" (Fleiss κ 0.82), moderate for the five labels (0.59)
+and low for "derived" (0.30).
 
 ## 6. Results
 
 See [RESULTS.md](RESULTS.md) for full tables and figures. Summary:
 
-- **RQ1** ⟨prov⟩. P(same story): CV AUC 0.918 (cosine alone 0.901). P(text reuse): CV AUC 0.974 on human labels.
-  14,807 of 40,566 candidate pairs have p ≥ 0.5.
+- **RQ1.** Partly. On the gold set the edge model separates text propagation from independent coverage with AUC 0.845
+  (95% CI 0.80–0.89; cosine alone 0.838), precision 0.80 and recall 0.70 at p ≥ 0.5. It cannot tell *who* the text came from:
+  only 6% of candidate pairs (14% of those with p ≥ 0.5) are derived from the other article, and annotators themselves
+  agree poorly on that (κ 0.30). 14,807 of 40,566 candidate pairs have p ≥ 0.5.
 - **RQ2.** Synthetic data: Acc@1 0.93 → 0.81 (arborescence + tolerance) vs 0.67 → 0.39 (first published) from
-  σ = 0 to 60 min. Real data ⟨prov⟩ (n = 27): arborescence 0.41 → 0.35 vs first published + credits
-  0.22 → 0.17 and PageRank 0.26 → 0.19; the CIs overlap.
+  σ = 0 to 60 min. Real data: 37 of 80 gold stories have no single origin, and for 34 of the other 43 the origin is an
+  uncredited release outside the graph, so no method can exceed 0.21. The arborescence goes 0.16 → 0.17, PageRank
+  0.16 → 0.13, first published + credits 0.14 → 0.12 and first published 0.02; the CIs overlap.
 - **RQ3.** Two communities (Louvain, modularity 0.09): {VietnamPlus, VTV, VOV} vs newspapers. The first matches the
   national state media ownership type exactly (NMI 0.65, ARI 0.39 against four verified ownership types), but among
   newspapers propagation crosses ownership lines (the ownership partition has modularity 0.02).
@@ -146,10 +158,13 @@ See [RESULTS.md](RESULTS.md) for full tables and figures. Summary:
 ## 7. Discussion and limitations
 
 1. **Unseen common sources.** When two outlets reuse an uncredited release, the earlier one looks like the
-   origin. Fewer than half of the labelled origins can be reached in the graph. Crawling government portals as extra
-   nodes would reduce this.
+   origin. Only 9 of 43 gold origins can be reached in the graph, so coverage limits accuracy more than the algorithm
+   does. The outlet flows in RQ3 therefore mix direct reuse with shared releases. Crawling government portals as
+   extra nodes is the most useful next step.
 2. **Labels.** Same-model LLM annotators agree almost perfectly (κ 0.94–1.0), which says little about correctness.
-   The Phase A human labels were not blind. A blind human gold set is required before the numbers become claims.
+   The Phase A human labels were not blind. Both are used only for training. The gold set is small where it matters
+   (24 derived pairs, 9 reachable origins), and two of its four files are not independent on the shared part; a check
+   without the two affected files gives the same conclusions (RESULTS.md, "Sensitivity").
 3. **Coverage.** VOV is limited to 5 sections (robots.txt crawl delay); video, photo and long-form pages are excluded.
 4. **Small outlet graph.** With 9 outlets, rank correlations and community comparisons are descriptive.
 5. **Graph neural networks** (course L03-3) are not used: the outlet graph is too small, and per-story trees
@@ -159,12 +174,12 @@ See [RESULTS.md](RESULTS.md) for full tables and figures. Summary:
 
 Edges describe statistical text propagation, never plagiarism by a named outlet. The crawler follows robots.txt and
 rate limits; article texts are not redistributed (only URLs, labels and aggregates). LLM-produced labels are marked
-as provisional and kept apart from human labels. No personal data is collected.
+as such, used only for training, and kept apart from the gold labels. No personal data is collected.
 
 ## 9. Conclusion
 
-Text reuse, credits and a per-story arborescence give an origin estimate that is more robust to timestamp noise
-than "first published", and they turn a set of articles into a citation graph where classic link analysis is
+On synthetic stories, text reuse, credits and a per-story arborescence give an origin estimate that is more robust
+to timestamp noise than "first published"; the real gold set points the same way but is too small to prove it. They also turn a set of articles into a citation graph where classic link analysis is
 meaningful. The main open problem is the unseen common source, which future work can address by adding official
 portals as crawled nodes.
 
@@ -174,10 +189,10 @@ _Draft from the Phase B task plan ([TEAM_PLAN.md](TEAM_PLAN.md)); the team must 
 
 | Member | Phase B contributions |
 |---|---|
-| Phạm Thị Ngọc Anh | project coordination, main database and pipeline runs, edge model and evaluation, gold-label import and agreement analysis; gold labels (slot 1) |
+| Phạm Thị Ngọc Anh | project coordination, main database and pipeline runs, edge model and evaluation, gold-label import and agreement analysis; gold labels (slot 1) ⟨confirm⟩ |
 | Trần Mai Dương | review of the crawl and ownership data (D12), data and text-processing sections; gold labels (slot 2) |
 | Vũ Thuỳ Linh | report editing, propagation trees, link analysis and community sections; gold labels (slot 3) |
-| Phạm Gia Bảo | slides and dashboard demo, cascade and noise-experiment sections; gold labels (slot 4) |
+| Phạm Gia Bảo | slides and dashboard demo, cascade and noise-experiment sections; gold labels (slot 4) ⟨confirm⟩ |
 
 ## References
 

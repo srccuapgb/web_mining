@@ -58,7 +58,7 @@ Key ideas:
 | L03-1 Link analysis: centrality, prestige, PageRank, HITS | Outlet ranking, origin finding inside stories |
 | L03-2 Community detection (Kernighan–Lin, Girvan–Newman), node2vec | Propagation communities vs ownership groups |
 | L03-3 Graph neural networks | Discussed as future work (graph too small for GCN to be meaningful) |
-| L04 Opinion mining: in-context learning, chain-of-thought | LLM-judge prompts used to produce provisional labels |
+| L04 Opinion mining: in-context learning, chain-of-thought | LLM-judge prompts used to produce training labels |
 
 ## 4. Data
 
@@ -74,7 +74,7 @@ Key ideas:
 
 | Component | Ground truth | Metrics |
 |---|---|---|
-| Edge model | LLM-assisted pair labels (200 pairs) + 194 earlier human labels; blind human gold set planned | ROC-AUC, PR-AUC, F1 (5-fold CV) |
+| Edge model | LLM-assisted pair labels (200 pairs) + 194 earlier human labels for training; gold set of 300 pairs for testing | ROC-AUC, PR-AUC, F1 |
 | Origin finding | Story-origin labels | Acc@1, MRR, robustness under timestamp noise |
 | Communities | Ownership groups | NMI, ARI, modularity |
 | Rankings | — | Kendall τ / Spearman between methods and baselines |
@@ -97,4 +97,4 @@ Design decisions are logged in [docs/DECISIONS.md](DECISIONS.md) and the databas
 
 - Results are statistical descriptions of text propagation, not accusations of plagiarism against any outlet.
 - The crawler respects robots.txt and rate limits; article texts are not redistributed.
-- Labels produced with an LLM are marked as provisional and kept apart from human labels.
+- Labels produced with an LLM are marked as such, used only for training, and kept apart from the gold labels.

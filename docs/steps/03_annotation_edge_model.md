@@ -29,6 +29,8 @@ or an external source (`EXT:ttxvn`, `EXT:reuters`, a ministry, …).
 |---|---|
 | `app/label_app.py` | Streamlit labelling app (pair mode + story mode). Blind: it hides scores. |
 | `analysis/sample_gold.py` | stratified sample of pairs (by containment bin and outlet) and stories |
+| `analysis/label_sheet.py` | Excel workbook per annotator, check for copied answers, conversion back to a database |
+| `analysis/gold_eval.py` | agreement, held-out edge-model test and story-origin summary on the gold set |
 | `analysis/agreement.py` | Cohen's / Fleiss' κ, confusion matrices, label resolution by annotator priority |
 | `analysis/llm_judge.py` | export self-contained prompts → answers JSONL → import; `run` calls a paid API only if a key is set in the environment (not used, D4) |
 | `analysis/import_legacy_labels.py` | imports the 199 Phase A human labels as `human:legacy` |
@@ -40,12 +42,13 @@ or an external source (`EXT:ttxvn`, `EXT:reuters`, a ministry, …).
 | source | annotator | items | status |
 |---|---|---|---|
 | Phase A human labels | `human:legacy` | 194 pairs (5 of 199 unmatched) | real human labels, but not blind (annotators saw overlap scores) |
-| LLM annotators | `agent:*` (4 annotators) | 320 judgements on 200 pairs (40 shared) | **provisional**, used for development only |
-| LLM annotators | `agent:*` (2 annotators) | 27 story origins (28 before one story split) | provisional |
+| LLM annotators | `agent:*` (4 annotators) | 320 judgements on 200 pairs (40 shared) | LLM-made, used for training only |
+| LLM annotators | `agent:*` (2 annotators) | 27 story origins (28 before one story split) | LLM-made, replaced by the gold set |
+| Gold set (team, 13 Dec) | `human:*` (4 files) | 300 pairs, 80 stories | test set; two files count as one vote on the shared part (D13) |
 
 Agreement between LLM annotators is very high (κ 0.94–1.0). We read this as one model agreeing with
-itself, not as evidence of label quality. **Blind human gold labels (≥ 300 pairs, 80 stories) are
-still required before the final report** (D3).
+itself, not as evidence of label quality. The gold set is therefore used only for testing. Agreement between its three
+independent votes on 100 shared pairs: Fleiss κ 0.59 (5 labels), 0.82 (same story), 0.30 (derived).
 
 ## 3.4 What the labels taught us (D9 → D10)
 
@@ -65,6 +68,9 @@ p_derived = P(same story | all features)  ×  P(text reuse | containment, shared
 |---|---|---|---|
 | P(same story) | logistic regression, 11 features | LLM annotators (label ≠ unrelated), n = 200 | 0.918 (cosine alone 0.901) |
 | P(text reuse) | logistic regression on `cont_dst_in_src`, `log(1+shared_sents)` | `human:legacy` derived, n = 193, 25 positive | 0.974 (optimistic: the annotators saw overlap scores) |
+
+On the gold set (held out), `p_derived` reaches AUC 0.845 for text propagation and 0.830 for strict derivation, where
+containment alone is better (0.916). Full table: [RESULTS.md](../RESULTS.md).
 
 The largest coefficients for P(same story) are TF-IDF cosine (+2.26), quote overlap (+1.06) and
 log delay (−0.59). Across the 40,566 pairs of the final crawl, **14,807 have p_derived ≥ 0.5** (median 0.15;
@@ -93,8 +99,8 @@ pytest tests/test_eval.py                                          # 17 tests
 
 ## Known limitations
 
-- The edge model is trained on provisional LLM labels plus non-blind legacy labels. Final numbers must be
-  recomputed on blind human gold labels.
+- The edge model is trained on LLM labels plus non-blind legacy labels; only its test uses the gold set.
+- The gold set has 24 derived pairs, and annotators agree poorly on "derived" (κ 0.30).
 - Same-model LLM annotators are not independent, so their κ says little about label quality.
 - An edge means "B reuses text also found in A". A shared source missing from the corpus is handled only
   when it is credited (EXT nodes in Step 4).

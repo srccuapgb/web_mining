@@ -10,7 +10,8 @@ package, which label_package.py import then merges into the main database as bef
         --out-dir data/gold/to_send --annotator 1=ngoc_anh 2=mai_duong 3=thuy_linh 4=gia_bao
     #    (optional full name: '1=ngoc_anh:Phạm Thị Ngọc Anh')
     # 2. annotators fill the yellow columns and send the .xlsx back
-    # 3. spreadsheet -> labelling database (prints what is missing or invalid)
+    # 3. python analysis/label_sheet.py check data/gold/returned/*.xlsx     (copied overlap answers?)
+    #    spreadsheet -> labelling database (prints what is missing or invalid)
     python analysis/label_sheet.py to-db --package data/gold/label_package.db \
         data/gold/returned/nhan_gold_ngoc_anh.xlsx --out data/gold/returned/ngoc_anh.db
     python analysis/label_package.py import data/gold/returned/*.db
@@ -21,12 +22,15 @@ inside the team, never publish them.
 import argparse
 import html
 import os
+import re
 import shutil
 import sqlite3
 import sys
+import unicodedata
 from datetime import datetime, timezone
 
 import pandas as pd
+import yaml
 from openpyxl import Workbook, load_workbook
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
@@ -271,6 +275,20 @@ def make_sheets(package, gold_dir, out_dir, annotators, names=None):
     return written
 
 
+def origin_slug(name):
+    """'UBND tỉnh Cà Mau (Quyết định 1)' -> 'ubndtinhcamau'."""
+    name = re.sub(r"\(.*?\)", "", name).lower().replace("đ", "d")
+    name = unicodedata.normalize("NFKD", name)
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in name if not unicodedata.combining(c)))
+
+
+def load_origin_aliases(path=os.path.join(ROOT, "config", "origin_aliases.yaml")):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return {a: k for k, v in (yaml.safe_load(f) or {}).items() for a in v}
+
+
 def _s(v):
     if v is None or (isinstance(v, float) and v != v):     # empty cell or pandas NaN
         return ""
@@ -281,6 +299,7 @@ def read_sheet(path):
     """Parse a filled workbook -> (annotator, pair rows, story rows, problems)."""
     wb = load_workbook(path, data_only=True)
     annotator = normalize_annotator(_s(wb[INFO_SHEET]["B2"].value))
+    aliases = load_origin_aliases()
     problems = []
 
     def frame(ws, cols):
@@ -330,23 +349,65 @@ def read_sheet(path):
             origin = num[choice]
         elif low == "unclear":
             origin = "unclear"
-        elif low.startswith("ext:"):
-            origin = "EXT:" + choice[4:].strip().lower()
         elif choice.startswith("http"):
             origin = choice
-        else:
-            origin = "EXT:" + low.replace(" ", "")
-            problems.append(f"story {label}: '{choice}' hiểu là {origin}")
+        else:                                               # EXT:<id> or the free-text name of a source
+            slug = origin_slug(choice[4:] if low.startswith("ext:") else choice)
+            if not slug:
+                problems.append(f"story {label}: nguồn gốc không hợp lệ {choice!r}")
+                continue
+            origin = "EXT:" + aliases.get(slug, slug)
         stories.append(dict(story_id=int(sid), origin=origin, note=_s(h["Lý do"]),
                             members=[_s(u) for u in arts["Link"]]))
     return annotator, pairs, stories, problems
 
 
-def sheet_to_db(xlsx, package, out, force=False):
-    """Copy of the labelling package with the workbook's labels, ready for label_package.py import."""
+def _overlap_ids(gold_dir):
+    gp = pd.read_csv(os.path.join(gold_dir, "pairs_gold.csv"))
+    gs = pd.read_csv(os.path.join(gold_dir, "stories_gold.csv"))
+    return set(gp[gp.overlap == 1].pair_id.astype(int)), set(gs[gs.overlap == 1].story_id.astype(int))
+
+
+def check_independence(paths, gold_dir, warn_at=0.95):
+    """Compare the overlap answers of every two workbooks. Independent annotators do not write the same notes:
+    identical labels AND identical notes mean one file was copied from the other. Returns one row per file pair."""
+    op, os_ = _overlap_ids(gold_dir)
+    data = {}
+    for p in paths:
+        _, pairs, stories, _ = read_sheet(p)
+        data[os.path.basename(p)] = ({x["pair_id"]: (x["label"], x["note"]) for x in pairs if x["pair_id"] in op},
+                                     {x["story_id"]: (x["origin"], x["note"]) for x in stories if x["story_id"] in os_})
+    rows = []
+    names = sorted(data)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            (pa, sa), (pb, sb) = data[a], data[b]
+            kp, ks = set(pa) & set(pb), set(sa) & set(sb)
+            noted = [k for k in kp if pa[k][1] or pb[k][1]] + [k for k in ks if sa[k][1] or sb[k][1]]
+            same_note = sum(pa[k][1] == pb[k][1] for k in kp if pa[k][1] or pb[k][1]) + \
+                sum(sa[k][1] == sb[k][1] for k in ks if sa[k][1] or sb[k][1])
+            r = dict(file_1=a, file_2=b, pairs=len(kp), same_label=sum(pa[k][0] == pb[k][0] for k in kp),
+                     stories=len(ks), same_origin=sum(sa[k][0] == sb[k][0] for k in ks),
+                     notes=len(noted), same_note=same_note)
+            r["not_independent"] = bool(noted) and same_note / len(noted) >= warn_at \
+                and r["same_label"] >= warn_at * len(kp)
+            rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def sheet_to_db(xlsx, package, out, force=False, annotator=None, slot_only_gold=None):
+    """Copy of the labelling package with the workbook's labels, ready for label_package.py import.
+
+    annotator: use this name instead of the one in the workbook. slot_only_gold: gold directory; if given,
+    the overlap items are left out (for a file whose overlap part duplicates another annotator's)."""
     if os.path.exists(out) and not force:
         raise SystemExit(f"{out} exists; use --force to overwrite")
-    annotator, pairs, stories, problems = read_sheet(xlsx)
+    name, pairs, stories, problems = read_sheet(xlsx)
+    annotator = normalize_annotator(annotator) if annotator else name
+    if slot_only_gold:
+        op, os_ = _overlap_ids(slot_only_gold)
+        pairs = [x for x in pairs if x["pair_id"] not in op]
+        stories = [x for x in stories if x["story_id"] not in os_]
     shutil.copyfile(package, out)
     db = sqlite3.connect(out)
     have = {r[0]: (r[1], r[2]) for r in db.execute("SELECT pair_id, src_url, dst_url FROM pairs")}
@@ -394,7 +455,13 @@ def main(argv=None):
     t.add_argument("--package", default=os.path.join("data", "gold", "label_package.db"))
     t.add_argument("--out", help="default: <xlsx without extension>.db")
     t.add_argument("--force", action="store_true")
+    t.add_argument("--annotator", help="short name to use instead of cell B2 of the workbook")
+    t.add_argument("--slot-only", action="store_true", help="leave out the overlap items (see `check`)")
+    t.add_argument("--gold-dir", default=os.path.join("data", "gold"))
     t.add_argument("xlsx")
+    c = sub.add_parser("check", help="are the overlap answers of the returned workbooks independent?")
+    c.add_argument("--gold-dir", default=os.path.join("data", "gold"))
+    c.add_argument("xlsx", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "make":
         ann, names = {}, {}
@@ -403,8 +470,11 @@ def main(argv=None):
             short, _, full = rest.partition(":")
             ann[int(slot)], names[int(slot)] = short, full or short
         make_sheets(a.package, a.gold_dir, a.out_dir, ann, names)
+    elif a.cmd == "check":
+        print(check_independence(a.xlsx, a.gold_dir).to_string(index=False))
     else:
-        sheet_to_db(a.xlsx, a.package, a.out or os.path.splitext(a.xlsx)[0] + ".db", a.force)
+        sheet_to_db(a.xlsx, a.package, a.out or os.path.splitext(a.xlsx)[0] + ".db", a.force, a.annotator,
+                    a.gold_dir if a.slot_only else None)
 
 
 if __name__ == "__main__":

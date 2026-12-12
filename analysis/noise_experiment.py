@@ -211,18 +211,21 @@ def run(D, labels, eval_stories, P, sigmas, reps, seed=0, verbose=True, P_tol=No
     return pd.DataFrame(rows)
 
 
-def plot(res, path):
+def plot(res, path, ceiling=None):
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
     for m in [x for x in METHODS if x in set(res.method)]:
         g = res[res.method == m].sort_values("sigma_min")
         ax.plot(g.sigma_min, g.acc1, marker="o", ms=5, lw=2, color=PALETTE[m], label=m)
         ax.fill_between(g.sigma_min, g.acc1_lo, g.acc1_hi, color=PALETTE[m], alpha=0.15, lw=0)
+    if ceiling is not None and ceiling < 1:
+        ax.axhline(ceiling, color="#555555", lw=1.2, ls="--")
+        ax.text(res.sigma_min.max(), ceiling + 0.012, f"origin is in the graph: {ceiling:.2f}", ha="right", fontsize=9)
     ax.set_xlabel("noise on published_at, sigma (minutes)")
     ax.set_ylabel("origin Acc@1")
     ax.set_ylim(0, 1)
     ax.set_xticks(sorted(res.sigma_min.unique()))
     ax.grid(alpha=0.25)
-    ax.legend(frameon=False, ncol=3, loc="lower left", fontsize=9)
+    ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=9)
     n = int(res.n_stories.iat[0])
     ax.set_title(f"Origin identification under time noise ({n} stories, R={int(res.reps.iat[0])}, 95% CI)")
     fig.tight_layout()
@@ -266,7 +269,8 @@ def main():
     res = run(D, labels, eval_stories, P, [float(x) for x in a.sigmas.split(",")], a.reps, a.seed, P_tol=P_tol)
     os.makedirs(a.out, exist_ok=True)
     res.to_csv(os.path.join(a.out, "noise_experiment.csv"), index=False)
-    plot(res, os.path.join(a.out, "noise_experiment.png"))
+    ceiling = float(np.mean(bt.label_nodes(D, labels, eval_stories) >= 0))
+    plot(res, os.path.join(a.out, "noise_experiment.png"), ceiling)
     print(res.pivot(index="sigma_min", columns="method", values="acc1")[[m for m in METHODS if m in set(res.method)]].round(3).to_string())
     print(f"wrote noise_experiment.csv/.png to {a.out} ({time.time() - t0:.1f}s)")
     db.close()

@@ -109,3 +109,13 @@ All numbers are provisional: dantri (2.3k/8.3k) and vov (0.8k/3.9k) are still cr
   18,216 tree edges. Remap 57/57 stories. Results and docs (steps 1–3, RESULTS, REPORT, figures) updated.
 - Fixed remap_story_labels.py dropping `unclear` story labels; added analysis/label_package.py and docs/LABELLING.md
   for the blind human gold set.
+
+## Step 10 — gold labels and evaluation (2026-12-13)
+- All four workbooks returned complete (150 pairs, 35 stories each). PR #1 was merged on 11 Dec.
+- `label_sheet.py check`: the shared parts of slots 1 and 4 are identical, notes included → one vote (D13). Imported: 500 pair
+  labels, 120 story labels.
+- New: `analysis/gold_eval.py` (pipeline step 10), `config/origin_aliases.yaml`; `unclear` stories are no longer scored as errors;
+  `ORIGIN_ANNOTATORS` defaults to `human:*`.
+- Full rerun: pairs, edges, trees and the outlet network are unchanged (gold labels are only used for testing).
+- Held-out edge model: AUC 0.845 for text propagation, 0.830 for strict derivation (containment 0.916). About 6% of candidate
+  pairs are derived. Origins: 37 of 80 stories unclear, 9 of the other 43 reachable; arborescence 0.16 → 0.17, PageRank 0.16 → 0.13.

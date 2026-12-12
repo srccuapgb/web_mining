@@ -14,10 +14,10 @@ PY=.venv/bin/python
 DB="${NEWS_DB:-data/news_v2.db}"
 OUT="${RESULTS_DIR:-data/results}"
 # build_trees parameters. If this file does not exist, build_trees.py uses its DEFAULT_PARAMS — that is what
-# produced the current results (the agent-label fit is written to tree_params_agentfit.json in step 6a and is NOT
-# used unless you set TREE_PARAMS=data/results/tree_params_agentfit.json).
+# produced the current results (the fit on the story-origin labels is written to tree_params_fit.json in step 6a and is NOT
+# used unless you set TREE_PARAMS=data/results/tree_params_fit.json).
 TREE_PARAMS="${TREE_PARAMS:-$OUT/tree_params.json}"
-ORIGIN_ANNOTATORS="${ORIGIN_ANNOTATORS:-agent:llm-s*}"   # provisional LLM labels; use "human:*" once human gold exists
+ORIGIN_ANNOTATORS="${ORIGIN_ANNOTATORS:-human:*}"        # blind human gold (2026-12-13); "agent:llm-s*" = old LLM labels
 
 mkdir -p "$OUT"
 step() { printf '\n=== [%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
@@ -59,8 +59,8 @@ step "5/9 train_edge_model"
 $PY analysis/train_edge_model.py --db "$DB" --out "$OUT/edge_model.json"
 
 # --- 6. Propagation trees (maximum spanning arborescence per story) -> edges, story_origins_pred.csv -------------
-step "6a/9 build_trees fit (on $ORIGIN_ANNOTATORS story-origin labels; provisional)"
-$PY analysis/build_trees.py fit --db "$DB" --annotators "$ORIGIN_ANNOTATORS" --out "$OUT/tree_params_agentfit.json"
+step "6a/9 build_trees fit (on $ORIGIN_ANNOTATORS story-origin labels)"
+$PY analysis/build_trees.py fit --db "$DB" --annotators "$ORIGIN_ANNOTATORS" --out "$OUT/tree_params_fit.json"
 step "6b/9 build_trees run (params: $TREE_PARAMS; defaults if missing)"
 $PY analysis/build_trees.py run --db "$DB" --params "$TREE_PARAMS" --out-dir "$OUT"
 
@@ -72,10 +72,16 @@ $PY analysis/link_analysis.py --db "$DB" --out "$OUT"
 step "8/9 cascades"
 $PY analysis/cascades.py --db "$DB" --out "$OUT" --params "$TREE_PARAMS"
 
-# --- 9. Robustness of origin identification to publish-time noise (n is small: provisional) ----------------------
+# --- 9. Robustness of origin identification to publish-time noise (n is small) ----------------------
 step "9/9 noise_experiment"
 $PY analysis/noise_experiment.py --db "$DB" --annotators "$ORIGIN_ANNOTATORS" --include-train \
     --params "$TREE_PARAMS" --out "$OUT"
+
+# --- 10. Held-out evaluation on the blind human gold set (needs data/gold/*.csv and imported human labels) --------
+if [ -f data/gold/pairs_gold.csv ] && [ -f data/gold/stories_gold.csv ]; then
+  step "10 gold_eval"
+  $PY analysis/gold_eval.py --db "$DB" --out "$OUT/gold_eval.json"
+fi
 
 step "done — results in $OUT"
 cat <<EOF

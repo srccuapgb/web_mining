@@ -458,9 +458,9 @@ def page_results():
         missing("noise_experiment.csv")
     else:
         n = int(ne["n_stories"].max()) if "n_stories" in ne else None
-        st.warning(f"Tạm thời (provisional): đánh giá trên n = {n} câu chuyện có nhãn nguồn gốc do agent gán "
-                   "(agent:llm-s*), gồm cả các câu chuyện dùng để fit (--include-train). Khoảng tin cậy rất rộng; "
-                   "cần nhãn người (human blind labels) trước khi kết luận.")
+        st.info(f"Đánh giá trên n = {n} câu chuyện có nhãn nguồn gốc trong bộ gold của nhóm (bỏ các câu chuyện "
+                "'unclear'). Nhiều nguồn gốc là thông cáo không được ghi nguồn nên không có trong đồ thị: không phương "
+                "pháp nào đạt được Acc@1 = 1. Khoảng tin cậy rộng, chỉ nên đọc như xu hướng.")
         metric = st.radio("Chỉ số", ["acc1", "mrr"], horizontal=True, key="noise_metric",
                           format_func=lambda m: {"acc1": "Acc@1", "mrr": "MRR"}[m])
         methods = [m for m in METHOD_ORDER if m in set(ne["method"])] + \

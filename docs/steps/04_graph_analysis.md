@@ -33,8 +33,8 @@ The **story origin** is the ROOT child with the largest subtree (ties go to the 
 children are independent reports. An optional time tolerance (`--tol`) lets an edge go slightly
 "backwards" in time when the text evidence is strong. It makes the model robust to wrong timestamps.
 
-Parameters (a, b, c, d, θ, c_ext) can be fitted on story-origin labels (`fit`). The fit on 28
-provisional labels was not better than the defaults, so the defaults are used for now.
+Parameters (a, b, c, d, θ, c_ext) can be fitted on story-origin labels (`fit`). The fit on 21
+gold stories was worse than the defaults on the other 22 (Acc@1 0.05 vs 0.14), so the defaults are used.
 
 ## 4.2 Outlet-level link analysis — `link_analysis.py`
 

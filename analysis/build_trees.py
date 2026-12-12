@@ -169,7 +169,10 @@ class StoryData:
 
 
 def load_labels(db, annotators):
-    """story_id -> origin (majority over matching annotators; ties -> first seen)."""
+    """story_id -> origin chosen by more than half of the matching annotators.
+
+    Stories whose majority is `unclear`, or without a majority, have no usable origin and are left out
+    (scoring them would count every method as wrong)."""
     if not table_exists(db, "story_origin"):
         return {}
     so = pd.read_sql("SELECT story_id, annotator, origin FROM story_origin WHERE origin IS NOT NULL", db)
@@ -178,7 +181,9 @@ def load_labels(db, annotators):
     so = so[so.annotator.map(lambda a: annotator_match(a, annotators)).astype(bool)]
     out = {}
     for sid, g in so.groupby("story_id", sort=False):
-        out[int(sid)] = g.origin.value_counts().index[0]
+        votes = g.origin.value_counts()
+        if votes.iloc[0] * 2 > len(g) and votes.index[0] != "unclear":
+            out[int(sid)] = votes.index[0]
     return out
 
 
