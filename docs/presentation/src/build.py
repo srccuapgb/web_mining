@@ -84,9 +84,8 @@ mid = lambda k, side: (C[k][0] + (C[k][2] if side == "r" else 0), C[k][1] + C[k]
 for a, b, cr in (("ttx", "vnp", 1), ("ttx", "vov", 1), ("vov", "vne", 0), ("vov", "vtv", 0), ("vov", "tn", 0)):
     (x1, y1), (x2, y2) = mid(a, "r"), mid(b, "l"); s.line(x1 + .05, y1, x2 - .07, y2, TERRA if cr else PALE, 2 if cr else 1.5, dash=None if cr else DASH, name=f"{a} to {b}")
 for k, (x, y, w, h, n) in C.items(): article(x, y, w, h, n, k == "ttx")
-s.text(7.05, 6.45, 5.8, .3, [[("— ", dict(color=TERRA, bold=True)), ("the same passage travels from the wire to five outlets", {})]], 12, PALE, name="cover caption")
-s.text(.8, 5.1, 6.4, .8, ["Phạm Thị Ngọc Anh,  Trần Mai Dương", "Vũ Thuỳ Linh,  Phạm Gia Bảo"], 17, WHITE, sp=4, name="team")
-s.text(.8, 6.2, 6.4, .3, "Group 10   |   IT4868E Web Mining   |   HUST   |   December 2026", 14, PALE, name="course")
+s.text(.8, 4.85, 4, .3, "GROUP 10", 13, PALE, True, name="group")
+s.text(.8, 5.2, 4.5, 1.4, [NA, MD, TL_, GB], 17, WHITE, sp=3, name="team")
 
 # ------------------------------------------------------------------ 2 problem
 s = opener(2, 1)
