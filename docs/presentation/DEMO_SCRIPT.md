@@ -2,27 +2,29 @@
 
 ## 1. Thời gian
 
-Tổng 586 giây (9 phút 46 giây). Lời nói đầy đủ của từng slide nằm trong phần ghi chú (notes) của `Group10_Slide.pptx`.
+Tổng 594 giây (9 phút 54 giây). Lời nói đầy đủ của từng slide nằm trong phần ghi chú (notes) của `Group10_Slide.pptx`.
+Slide đầu mỗi phần có mảng màu đậm bên trái ghi số phần và câu hỏi của phần đó; các slide sau có thanh điều hướng ở trên.
 
-| Slide | Nội dung | Người trình bày | Giây |
-|---:|---|---|---:|
-| 1 | Tiêu đề | Phạm Thị Ngọc Anh | 10 |
-| 2 | Bài toán: một câu chuyện, năm tòa soạn | Phạm Thị Ngọc Anh | 40 |
-| 3 | Quy trình sáu bước và bốn câu hỏi | Phạm Thị Ngọc Anh | 33 |
-| 4 | Dữ liệu và cách crawl | Trần Mai Dương | 48 |
-| 5 | Shingle, Jaccard, containment | Trần Mai Dương | 48 |
-| 6 | MinHash và LSH | Trần Mai Dương | 49 |
-| 7 | Mô hình cạnh | Phạm Thị Ngọc Anh | 45 |
-| 8 | Cây lan truyền của một câu chuyện | Vũ Thuỳ Linh | 52 |
-| 9 | PageRank, HITS, Louvain | Vũ Thuỳ Linh | 46 |
-| 10 | Kết quả trên mạng tòa soạn | Vũ Thuỳ Linh | 48 |
-| 11 | Tìm nguồn gốc khi giờ đăng bị nhiễu | Phạm Gia Bảo | 52 |
-| 12 | Câu chuyện lan truyền thế nào | Phạm Gia Bảo | 29 |
-| 13 | Demo dashboard | Phạm Gia Bảo | 64 |
-| 14 | Kết luận | Phạm Thị Ngọc Anh | 22 |
+| Phần | Slide | Nội dung | Người trình bày | Giây |
+|---|---:|---|---|---:|
+| | 1 | Tiêu đề | Phạm Thị Ngọc Anh | 10 |
+| 1. The problem | 2 | Bài toán: một câu chuyện, năm tòa soạn | Phạm Thị Ngọc Anh | 40 |
+| | 3 | Lộ trình sáu bước và bốn câu hỏi | Phạm Thị Ngọc Anh | 33 |
+| 2. Pages to pairs | 4 | Dữ liệu và cách crawl | Trần Mai Dương | 48 |
+| | 5 | Shingle, Jaccard, containment | Trần Mai Dương | 46 |
+| | 6 | MinHash và LSH | Trần Mai Dương | 49 |
+| 3. Pairs to trees | 7 | Mô hình cạnh | Phạm Thị Ngọc Anh | 29 |
+| | 8 | Đánh giá mô hình cạnh | Phạm Thị Ngọc Anh | 28 |
+| | 9 | Cây lan truyền của một câu chuyện | Vũ Thuỳ Linh | 52 |
+| 4. Trees to network | 10 | PageRank, HITS, Louvain | Vũ Thuỳ Linh | 46 |
+| | 11 | Kết quả trên mạng tòa soạn | Vũ Thuỳ Linh | 48 |
+| 5. Results and demo | 12 | Tìm nguồn gốc khi giờ đăng bị nhiễu | Phạm Gia Bảo | 52 |
+| | 13 | Câu chuyện lan truyền thế nào | Phạm Gia Bảo | 29 |
+| | 14 | Demo dashboard | Phạm Gia Bảo | 62 |
+| | 15 | Kết luận | Phạm Thị Ngọc Anh | 22 |
 
-Mỗi người: Ngọc Anh 150 giây, Dương 145, Linh 146, Bảo 145. Nếu đến slide 13 mà đã quá 8 phút 30 giây thì bỏ demo trực tiếp,
-chỉ nói trên slide 13.
+Mỗi người: Ngọc Anh 162 giây, Dương 143, Linh 146, Bảo 143. Theo kế hoạch, slide 14 bắt đầu ở 8 phút 30 giây. Nếu đến đó mà đã quá
+8 phút 40 giây thì bỏ demo trực tiếp, chỉ nói trên slide 14.
 
 ## 2. Mở dashboard (làm trước khi vào phòng)
 
@@ -43,9 +45,9 @@ Dashboard chạy trên máy, không cần mạng.
 | 0–10 | Chuyển sang trình duyệt, trang **Câu chuyện**, gõ `babis pho co`, Enter, chọn `#25690` | Đây là câu chuyện ở slide 2 |
 | 10–30 | Chỉ phần "Nguồn gốc dự đoán", rồi kéo xuống cây | Nguồn dự đoán là TTXVN, còn bài đăng đầu tiên là VietnamPlus. Cạnh xanh có ghi nguồn, cạnh cam nét đứt không ghi nguồn |
 | 30–60 | Kéo lên, gõ `parabol than den`, Enter, chọn `#2573`, kéo xuống cây | VnExpress đăng đầu tiên lúc 07:29, sáu tòa soạn khác đăng tiếp đến 10:06, không bài nào ghi nguồn. Nguồn thật nhiều khả năng là thông báo của trường, không có trong đồ thị |
-| 60–90 | Nếu còn thời gian: trang **Mạng lưới** | Cùng mạng như slide 10, có thể lọc theo số cạnh |
+| 60–90 | Nếu còn thời gian: trang **Mạng lưới** | Cùng mạng như slide 11, có thể lọc theo số cạnh |
 
-**Dự phòng.** Nếu trang không mở trong 5 giây thì quay lại slide 13: slide đã có ảnh của cả hai cây, nói đúng các câu trên.
+**Dự phòng.** Nếu trang không mở trong 5 giây thì quay lại slide 14: slide đã có ảnh của cả hai cây, nói đúng các câu trên.
 
 **Lưu ý.** Không mở trang "So sánh cặp bài" khi đang chiếu hoặc quay màn hình, vì trang đó hiện toàn văn bài báo.
 Chuyển trang sẽ xóa từ khóa đã gõ.
