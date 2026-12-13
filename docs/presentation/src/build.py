@@ -69,30 +69,41 @@ def page(k, p):
 # ------------------------------------------------------------------ 1 title
 s = new(1, L0, False)
 s.s.placeholders[1].text_frame.text = "Link analysis of text-propagation networks in Vietnamese online media"
-s.shape(SH.OVAL, 7.1, .35, 6.0, 6.0, DEEP2, name="backdrop"); s.shape(SH.OVAL, 7.85, 1.1, 4.5, 4.5, DEEP3, name="inner backdrop")
-nd = {0: (8.75, 3.45, .66, TERRA), 1: (10.0, 2.15, .48, WHITE), 2: (10.1, 4.35, .54, WHITE), 3: (11.55, 1.75, .34, PALE), 4: (11.8, 2.95, .34, PALE), 5: (11.8, 4.2, .34, PALE), 6: (11.4, 5.3, .34, PALE)}
-for a, b in ((0, 1), (0, 2), (1, 3), (1, 4), (2, 5), (2, 6)): s.edge(nd[a][:2], nd[b][:2], nd[a][2] / 2, nd[b][2] / 2, color=PALE, w=1.75, gap=.06)
-for j, (x, y, d, c) in nd.items(): s.node(x, y, d, c, name=f"node {j}")
+s.shape(SH.OVAL, 6.95, .55, 6.2, 6.2, DEEP2, name="backdrop")
+# the real tree of the example story: each card is an article, the orange line is the passage they share
+def article(x, y, w, h, name, wire=False):
+    s.shadow(s.pill(x, y, w, h, WHITE, name=f"article {name}", r=.1), 14, 3, 25)
+    if wire: s.shape(SH.ROUNDED_RECTANGLE, x, y, w, .34, TERRA, name="wire header", r=.1); s.shape(SH.RECTANGLE, x, y + .2, w, .14, TERRA, name="wire header base")
+    s.text(x + .14, y + .06, w - .2, .24, name, 12, WHITE if wire else TEAL, True, anchor="m", name=f"outlet {name}")
+    for k, (f, c) in enumerate(((.85, LINE), (.72, TERRA), (.9, LINE), (.55, LINE))):
+        yy = y + .48 + k * .14
+        if yy + .06 < y + h - .08: s.shape(SH.ROUNDED_RECTANGLE, x + .14, yy, (w - .28) * f, .065, c, name="text line", r=.03)
+C = {"ttx": (7.05, 3.05, 1.6, 1.15, "TTXVN"), "vnp": (9.05, 1.5, 1.55, 1.0, "VietnamPlus"), "vov": (9.05, 4.2, 1.55, 1.0, "VOV"),
+     "vne": (11.5, 2.55, 1.45, 1.0, "VnExpress"), "vtv": (11.5, 3.85, 1.45, 1.0, "VTV"), "tn": (11.5, 5.15, 1.45, 1.0, "Thanh Niên")}
+mid = lambda k, side: (C[k][0] + (C[k][2] if side == "r" else 0), C[k][1] + C[k][3] / 2)
+for a, b, cr in (("ttx", "vnp", 1), ("ttx", "vov", 1), ("vov", "vne", 0), ("vov", "vtv", 0), ("vov", "tn", 0)):
+    (x1, y1), (x2, y2) = mid(a, "r"), mid(b, "l"); s.line(x1 + .05, y1, x2 - .07, y2, TERRA if cr else PALE, 2 if cr else 1.5, dash=None if cr else DASH, name=f"{a} to {b}")
+for k, (x, y, w, h, n) in C.items(): article(x, y, w, h, n, k == "ttx")
+s.text(7.05, 6.45, 5.8, .3, [[("— ", dict(color=TERRA, bold=True)), ("the same passage travels from the wire to five outlets", {})]], 12, PALE, name="cover caption")
 s.text(.8, 5.1, 6.4, .8, ["Phạm Thị Ngọc Anh,  Trần Mai Dương", "Vũ Thuỳ Linh,  Phạm Gia Bảo"], 17, WHITE, sp=4, name="team")
 s.text(.8, 6.2, 6.4, .3, "Group 10   |   IT4868E Web Mining   |   HUST   |   December 2026", 14, PALE, name="course")
 
 # ------------------------------------------------------------------ 2 problem
 s = opener(2, 1)
-s.text(X0, 1.4, W0, .35, "Czech Prime Minister Andrej Babis visits Hanoi's Old Quarter, 6 December 2026", 17, MUTE, name="story")
-cards = [("VietnamPlus", "20:53", "Thủ tướng Cộng hòa Séc Andrej Babis tham quan phố cổ Hà Nội", 1), ("VOV", "21:58", "Thủ tướng Cộng hòa Séc Andrej Babis tham quan phố cổ Hà Nội", 1),
-         ("VnExpress", "22:13", "Thủ tướng Czech ăn kem, uống cà phê ở Hà Nội", 0), ("VTV", "22:24", "Thủ tướng Cộng hòa Séc Andrej Babis tham quan phố cổ Hà Nội", 0),
-         ("Thanh Niên", "06:36 next day", "Thủ tướng Czech ăn kem Tràng Tiền, phở Hà Nội và dạo phố cổ", 0)]
-W, GP = 1.72, (W0 - 5 * 1.72) / 4; X = [X0 + i * (W + GP) for i in range(5)]
-s.line(X0, 2.55, XR, 2.55, LINE, 1.5, name="time axis", size="lg")
-for x, (o, t, ti, cr) in zip(X, cards):
-    s.shape(SH.OVAL, x + .02, 2.47, .16, .16, TEAL, name=f"time dot {o}")
-    s.text(x, 2.05, W, .3, t, 15, INK, True, name=f"time {o}")
-    s.text(x, 2.85, W, .3, o, 17, TEAL, True, name=f"outlet {o}")
-    s.text(x, 3.22, W - .05, 1.2, ti, 13, INK, name=f"title {o}")
-    s.text(x, 4.45, W, .28, "credits TTXVN" if cr else "no credit", 13, DTERRA if cr else MUTE, bool(cr), name=f"credit {o}")
-s.tshape(SH.ROUNDED_RECTANGLE, X0, 5.75, 2.4, .8, [[("TTXVN", dict(bold=True, size=17, color=WHITE))], [("national news wire", dict(size=13, color=WHITE))]], DTERRA, r=.18, name="wire")
-s.line(X0 + .55, 5.7, X[0] + .35, 4.8, TERRA, 2, name="wire to VietnamPlus"); s.line(X0 + 1.85, 5.7, X[1] + .35, 4.8, TERRA, 2, name="wire to VOV")
-s.text(6.6, 5.6, 6.1, 1.1, [[("First to publish is not the same as the source.", dict(bold=True, size=19))], "Text, credits and time together show the path."], 17, sp=4, anchor="m", name="message")
+s.text(X0, 1.45, W0, .4, "The same story reaches many outlets. Who took the text from whom?", 17, MUTE, anchor="m", name="lead")
+steps = [("Source writes", "a wire report, or a release from a ministry, police or company", TEAL),
+         ("Outlets reuse it", "word for word, cut, or rewritten, often within a few hours", TEAL),
+         ("Trail is weak", "credits are often missing and publish times lie close together", TEAL),
+         ("Our goal", "recover the propagation path from text, credits and time", TERRA)]
+W, GP = 2.05, (W0 - 4 * 2.05) / 3; X = [X0 + i * (W + GP) for i in range(4)]
+for i, (a, b, col_) in enumerate(steps):
+    x = X[i]; s.tshape(SH.OVAL, x, 2.25, .62, .62, str(i + 1), col_ if i == 3 else MIST, 20, WHITE if i == 3 else TEAL, True, name=f"step {i + 1}")
+    s.text(x, 3.1, W, .4, a, 18, DTERRA if i == 3 else INK, True, name=a); s.text(x, 3.58, W, 1.3, b, 15, MUTE, name=f"{a} text")
+    if i < 3: s.line(x + .75, 2.56, X[i + 1] - .13, 2.56, GREY, 1.5, name="step arrow")
+s.rule(X0, 5.0, XR, 5.0)
+s.head(X0, 5.25, 4, "In one real story from our data")
+for j, (v, b) in enumerate((("5", "outlets carry the same story"), ("2", "of them credit the wire, TTXVN"), ("1st", "publisher is not the source"))):
+    x = X0 + j * 3.1; s.text(x, 5.6, 3.0, 1.0, [[(v, dict(bold=True, size=28, color=TEAL))], [(b, dict(size=15, color=MUTE))]], name=f"fact {j + 1}")
 
 # ------------------------------------------------------------------ 3 roadmap
 s = page(3, 1)
@@ -131,7 +142,7 @@ c.category_axis.reverse_order = True; quiet(c.category_axis, line=False); quiet(
 pl = c.plots[0]; pl.gap_width = 55; bars(c, [TEAL], fmt="#,##0", size=13)
 s.line(8.85, 1.6, 8.85, 6.8, LINE, 1, False, name="divider")
 s.head(9.2, 1.6, 3.5, "How the crawler works")
-fl = [("Sitemaps and listing pages", "find the article links", TEAL), ("robots.txt check", "1.5 s between requests, VOV 20 s", TERRA), ("Article page", "one worker per site", TEAL), ("Clean text, time, credits", "10,937 articles name a source", TEAL)]
+fl = [("Sitemaps and listing pages", "find the article links", TEAL), ("robots.txt check", "1.5 s apart, VOV 20 s", TERRA), ("Article page", "one worker per site", TEAL), ("Clean text, time, credits", "10,937 articles name a source", TEAL)]
 s.line(9.42, 2.45, 9.42, 2.45 + 3 * 1.2, PALE, 2, False, name="crawler path")
 for j, (a, b, col) in enumerate(fl):
     y = 2.45 + j * 1.2; s.tshape(SH.OVAL, 9.22, y - .2, .4, .4, str(j + 1), col, 14, WHITE, True, name=f"step {j + 1}")
@@ -328,12 +339,11 @@ s.text(9.75, 5.75, 2.98, 1.05, ["Counting credits does as well.", "Only 9 of 43 
 a, e_ = CA["article"], CA["external"]; f1 = lambda r, k: round(float(r[k]), 1)
 s = page(13, 5)
 s.head(.6, 1.6, 5.4, "How we measure a cascade")
-s.text(.6, 2.0, 5.4, .95, [[("Size: ", dict(bold=True)), ("articles in the story, here 5", {})], [("Speed: ", dict(bold=True)), ("hours until the third outlet joins, here 1.3", {})]], 16, sp=4, name="definitions")
-yb = 4.45; s.line(.7, yb, 5.75, yb, LINE, 1.5, name="time"); xt = [1.25, 2.55, 3.85, 5.05]
-for i, (o, lab) in enumerate((("VietnamPlus", "20:53"), ("VOV", "21:58"), ("VnExpress", "22:13"), ("VTV", "22:24"))):
-    s.node(xt[i], yb, .42, TEAL if i < 3 else LTEAL, line=None if i < 3 else TEAL, name=f"outlet {o}"); s.text(xt[i] - .65, yb - .6, 1.3, .3, o, 14, INK, True, "c", name=f"name {o}"); s.text(xt[i] - .65, yb + .3, 1.3, .3, lab, 14, MUTE, align="c", name=f"time {o}")
-s.shape(SH.LEFT_BRACE, 2.4, 4.0, .3, 2.6, None, TERRA, 1.75, name="brace").rotation = 270
-s.text(1.05, 5.6, 3.0, .6, [[("1.3 h", dict(bold=True, size=20, color=DTERRA))], "to the third outlet"], 15, align="c", name="t3")
+cs = [("Take the story's tree", "the cascade is the part below its origin"), ("Size", "count the articles in the story"), ("Speed", "hours until the 2nd, 3rd and 5th outlet join"), ("Compare by origin", "external source, such as TTXVN, or an outlet article")]
+s.line(.82, 2.45, .82, 2.45 + 3 * 1.1, PALE, 2, False, name="cascade path")
+for j, (a_, b) in enumerate(cs):
+    y = 2.45 + j * 1.1; s.tshape(SH.OVAL, .62, y - .2, .4, .4, str(j + 1), TEAL, 14, WHITE, True, name=f"cascade step {j + 1}")
+    s.text(1.25, y - .22, 4.7, .9, [[(a_, dict(bold=True, size=16))], [(b, dict(size=14, color=MUTE))]], sp=1, name=a_)
 s.line(6.25, 1.6, 6.25, 6.8, LINE, 1, False, name="divider")
 for j, (t, col_) in enumerate((("external source", TERRA), ("outlet article", SLATE))): s.shape(SH.OVAL, 6.6 + j * 2.3, 1.66, .2, .2, col_, name=f"key {t}"); s.text(6.9 + j * 2.3, 1.6, 2.2, .32, t, 15, anchor="m", name=f"key text {t}")
 s.text(6.6, 2.2, 2.4, .6, ["Mean story size,", "articles"], 15, MUTE, name="size title"); s.text(9.1, 2.2, 3.4, .6, ["Median hours until", "the k-th outlet"], 15, MUTE, name="speed title")

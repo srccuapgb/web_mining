@@ -8,7 +8,7 @@ Slide đầu mỗi phần có mảng màu đậm bên trái ghi số phần và 
 | Phần | Slide | Nội dung | Người trình bày | Giây |
 |---|---:|---|---|---:|
 | | 1 | Tiêu đề | Phạm Thị Ngọc Anh | 10 |
-| 1. The problem | 2 | Bài toán: một câu chuyện, năm tòa soạn | Phạm Thị Ngọc Anh | 40 |
+| 1. The problem | 2 | Bài toán: quy trình 4 bước | Phạm Thị Ngọc Anh | 40 |
 | | 3 | Lộ trình sáu bước và bốn câu hỏi | Phạm Thị Ngọc Anh | 33 |
 | 2. Pages to pairs | 4 | Dữ liệu và cách crawl | Trần Mai Dương | 48 |
 | | 5 | Shingle, Jaccard, containment | Trần Mai Dương | 46 |
@@ -42,7 +42,7 @@ Dashboard chạy trên máy, không cần mạng.
 
 | Giây | Thao tác | Nói |
 |---:|---|---|
-| 0–10 | Chuyển sang trình duyệt, trang **Câu chuyện**, gõ `babis pho co`, Enter, chọn `#25690` | Đây là câu chuyện ở slide 2 |
+| 0–10 | Chuyển sang trình duyệt, trang **Câu chuyện**, gõ `babis pho co`, Enter, chọn `#25690` | Câu chuyện thủ tướng Séc thăm phố cổ, ví dụ ở slide 2 |
 | 10–30 | Chỉ phần "Nguồn gốc dự đoán", rồi kéo xuống cây | Nguồn dự đoán là TTXVN, còn bài đăng đầu tiên là VietnamPlus. Cạnh xanh có ghi nguồn, cạnh cam nét đứt không ghi nguồn |
 | 30–60 | Kéo lên, gõ `parabol than den`, Enter, chọn `#2573`, kéo xuống cây | VnExpress đăng đầu tiên lúc 07:29, sáu tòa soạn khác đăng tiếp đến 10:06, không bài nào ghi nguồn. Nguồn thật nhiều khả năng là thông báo của trường, không có trong đồ thị |
 | 60–90 | Nếu còn thời gian: trang **Mạng lưới** | Cùng mạng như slide 11, có thể lọc theo số cạnh |
