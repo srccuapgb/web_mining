@@ -41,8 +41,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from db import connect  # noqa: E402
 import build_trees as bt  # noqa: E402
 
-METHODS = ["first", "first_credit", "borda", "pagerank", "hits", "arborescence", "arborescence_tol"]
-PALETTE = {"first": "#257de0", "first_credit": "#f47230", "borda": "#00b894", "pagerank": "#f2a600",
+METHODS = ["first", "first_credit", "top_credit", "borda", "pagerank", "hits", "arborescence", "arborescence_tol"]
+PALETTE = {"first": "#257de0", "first_credit": "#f47230", "top_credit": "#7a8793", "borda": "#00b894", "pagerank": "#f2a600",
            "hits": "#ee7fac", "arborescence": "#6a4ce2",
            "arborescence_tol": "#ec4647"}
 
@@ -153,6 +153,10 @@ def method_keys(D, IX, t, P, eval_set, P_tol=None):
     ext_first = np.isin(D.ext_edge_dst, first_art)
     fc[D.ext_edge_src[ext_first]] = 0
     keys["first_credit"] = [fc, t_all]
+    # top_credit: the external source credited by most articles of the story, else the earliest article (no tree)
+    n_cred = np.zeros(len(t_all))
+    np.add.at(n_cred, D.ext_edge_src, 1)
+    keys["top_credit"] = [-n_cred, t_all]
     bp = borda_prior(D, t)
     bscore = np.r_[-pd.Series(D.outlet_code).map(bp).fillna(0).to_numpy(), np.zeros(D.K)]
     keys["borda"] = [is_ext, bscore, t_all]
@@ -211,18 +215,21 @@ def run(D, labels, eval_stories, P, sigmas, reps, seed=0, verbose=True, P_tol=No
     return pd.DataFrame(rows)
 
 
-def plot(res, path):
+def plot(res, path, ceiling=None):
     fig, ax = plt.subplots(figsize=(7.5, 4.6))
     for m in [x for x in METHODS if x in set(res.method)]:
         g = res[res.method == m].sort_values("sigma_min")
         ax.plot(g.sigma_min, g.acc1, marker="o", ms=5, lw=2, color=PALETTE[m], label=m)
         ax.fill_between(g.sigma_min, g.acc1_lo, g.acc1_hi, color=PALETTE[m], alpha=0.15, lw=0)
+    if ceiling is not None and ceiling < 1:
+        ax.axhline(ceiling, color="#555555", lw=1.2, ls="--")
+        ax.text(res.sigma_min.max(), ceiling + 0.012, f"origin is in the graph: {ceiling:.2f}", ha="right", fontsize=9)
     ax.set_xlabel("noise on published_at, sigma (minutes)")
     ax.set_ylabel("origin Acc@1")
     ax.set_ylim(0, 1)
     ax.set_xticks(sorted(res.sigma_min.unique()))
     ax.grid(alpha=0.25)
-    ax.legend(frameon=False, ncol=3, loc="lower left", fontsize=9)
+    ax.legend(frameon=False, ncol=3, loc="upper left", fontsize=9)
     n = int(res.n_stories.iat[0])
     ax.set_title(f"Origin identification under time noise ({n} stories, R={int(res.reps.iat[0])}, 95% CI)")
     fig.tight_layout()
@@ -266,7 +273,8 @@ def main():
     res = run(D, labels, eval_stories, P, [float(x) for x in a.sigmas.split(",")], a.reps, a.seed, P_tol=P_tol)
     os.makedirs(a.out, exist_ok=True)
     res.to_csv(os.path.join(a.out, "noise_experiment.csv"), index=False)
-    plot(res, os.path.join(a.out, "noise_experiment.png"))
+    ceiling = float(np.mean(bt.label_nodes(D, labels, eval_stories) >= 0))
+    plot(res, os.path.join(a.out, "noise_experiment.png"), ceiling)
     print(res.pivot(index="sigma_min", columns="method", values="acc1")[[m for m in METHODS if m in set(res.method)]].round(3).to_string())
     print(f"wrote noise_experiment.csv/.png to {a.out} ({time.time() - t0:.1f}s)")
     db.close()

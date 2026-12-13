@@ -1,0 +1,16 @@
+\begin{tabular}{lrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Synthetic ($n=150$)} & \multicolumn{3}{c}{Gold ($n=43$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-6}
+Method & $\sigma=0$ & $\sigma=60$ & $\sigma=0$ & $\sigma=60$ & MRR, $\sigma=0$ \\
+\midrule
+First published & 0.67 & 0.39 & 0.02 {\scriptsize [0.00, 0.07]} & 0.02 {\scriptsize [0.00, 0.07]} & 0.04 \\
+First published + credit & 0.91 & 0.57 & 0.14 {\scriptsize [0.05, 0.26]} & 0.12 {\scriptsize [0.04, 0.21]} & 0.15 \\
+Most credited source & \textbf{0.93} & 0.65 & \textbf{0.19} {\scriptsize [0.07, 0.30]} & \textbf{0.18} {\scriptsize [0.07, 0.30]} & \textbf{0.19} \\
+Borda outlet prior & 0.31 & 0.24 & 0.02 {\scriptsize [0.00, 0.07]} & 0.02 {\scriptsize [0.00, 0.07]} & 0.04 \\
+PageRank (story graph) & 0.91 & 0.61 & 0.16 {\scriptsize [0.07, 0.28]} & 0.13 {\scriptsize [0.05, 0.23]} & 0.18 \\
+HITS authority (story graph) & 0.79 & 0.56 & 0.02 {\scriptsize [0.00, 0.07]} & 0.03 {\scriptsize [0.00, 0.08]} & 0.07 \\
+Arborescence & 0.89 & 0.62 & 0.16 {\scriptsize [0.07, 0.28]} & 0.17 {\scriptsize [0.07, 0.28]} & 0.18 \\
+Arborescence + tolerance & \textbf{0.93} & \textbf{0.81} & \textbf{0.19} {\scriptsize [0.07, 0.30]} & \textbf{0.18} {\scriptsize [0.07, 0.30]} & \textbf{0.19} \\
+\bottomrule
+\end{tabular}

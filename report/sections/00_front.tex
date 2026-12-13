@@ -1,0 +1,32 @@
+\thispagestyle{plain}
+\begin{center}
+{\small\color{slate} Hanoi University of Science and Technology \quad|\quad IT4868E Web Mining \quad|\quad Capstone project}\\[9pt]
+{\LARGE\bfseries\color{teal} The Fingerprints of News}\\[4pt]
+{\large Link analysis of text-propagation networks in Vietnamese online media}\\[9pt]
+{\bfseries Group 10}\\[2pt]
+Phạm Thị Ngọc Anh \quad Trần Mai Dương \quad Vũ Thuỳ Linh \quad Phạm Gia Bảo\\[4pt]
+{\small December 2026}\\[2pt]
+{\small Source code: \url{https://github.com/srccuapgb/web_mining}}\\
+{\small Evaluation results: \url{https://github.com/srccuapgb/web_mining/blob/main/docs/RESULTS.md}}
+\end{center}
+\vspace{2pt}
+{\color{teal}\hrule height 0.8pt}
+\vspace{7pt}
+
+\begin{center}\begin{minipage}{0.93\textwidth}\small
+\textbf{\color{teal}Abstract.}
+Vietnamese online newspapers share a large amount of text: wire reports, official releases, and text taken from one
+another. Credits are often missing and publish times lie minutes apart, so ``who published first'' says little about
+where a story came from. We treat shared text as an implicit hyperlink and apply link analysis to it. From
+\NArticles{} articles of nine outlets we find \NPairs{} candidate pairs with TF-IDF and MinHash-LSH, estimate for each
+pair the probability that text propagated, and build one propagation tree per story as a maximum spanning arborescence,
+with credited sources such as news agencies as additional nodes. The trees are then combined into an outlet network
+that we study with PageRank, HITS, prestige, community detection and cascade statistics. On \NGoldPairs{} labelled pairs
+the edge model detects text propagation with AUC \NAucPropModel{}, close to plain TF-IDF cosine (\NAucPropCos{}). On synthetic
+stories whose publish times carry 60 minutes of noise, the tree method with a time tolerance finds the origin with accuracy
+\NSynthTreeTolSixty{}; the best tree-free method reaches \NSynthTopCreditSixty{} and the earliest article \NSynthFirstSixty{}. On real stories no method can exceed
+\NCeiling{}, and the tree does not beat simple credit counting, because most origins are public bodies and companies that are not nodes
+of the graph. In the outlet network \NPrTopName{} is the strongest source and \NHubTopName{} its main hub, and only
+\NEdgesArtCredShare{} of the text-propagation edges between articles carry a credit.
+\end{minipage}\end{center}
+\vspace{3pt}

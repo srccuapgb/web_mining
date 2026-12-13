@@ -1,0 +1,112 @@
+\section{Finding shared text}\label{sec:similarity}
+
+Comparing all articles of different outlets would need about $10^9$ comparisons. We compute two complementary kinds of similarity
+for which the search is fast: TF-IDF cosine for the topic, and shingle overlap for the wording.
+
+\subsection{TF-IDF and cosine similarity}
+Title and body form one document $d$. Terms $t$ are unigrams and bigrams of tokens that occur in at least two and at most half
+of the $N$ documents, hashed into $2^{21}$ columns. With sublinear term frequency and smoothed inverse document
+frequency~\citep{salton1988},
+\begin{equation}
+w_{t,d}=\bigl(1+\ln \mathrm{tf}_{t,d}\bigr)\Bigl(\ln\frac{1+N}{1+\mathrm{df}_t}+1\Bigr),\qquad
+\cos(A,B)=\frac{\sum_t w_{t,A}\,w_{t,B}}{\lVert w_A\rVert_2\,\lVert w_B\rVert_2}.
+\end{equation}
+The logarithm damps repeated words, and the idf factor gives weight to names and rare terms. Rows are normalised to length 1, so all
+cosines come from one sparse matrix product, computed in blocks and restricted to pairs of different outlets published
+at most \NMaxHours{} hours apart.
+
+\subsection{Shingles, Jaccard similarity and containment}
+Cosine ignores word order. To detect reused passages we represent an article by the set $S(A)$ of its 5-token
+shingles, hashed to 32 bits, and compare sets:
+\begin{equation}
+J(A,B)=\frac{|S(A)\cap S(B)|}{|S(A)\cup S(B)|},\qquad
+C(B,A)=\frac{|S(A)\cap S(B)|}{|S(B)|}.
+\end{equation}
+The containment $C(B,A)$ is the share of $B$ that also occurs in $A$~\citep{broder1997}. It is asymmetric
+(Figure~\ref{fig:shingles}), which matters here: a short notice cut from a long report has high containment but low Jaccard
+similarity, and the direction of the asymmetry says which text is the fuller one.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[tok/.style={rectangle,draw=slate,fill=sand!60,minimum height=5mm,inner sep=2.5pt,font=\footnotesize},
+ hit/.style={tok,draw=teal,fill=teal!22}]
+\node[font=\small\bfseries,anchor=west] at (-0.75,0) {$A$};
+\node[tok] (a1) at (0.2,0) {chiều}; \node[tok,right=0.8mm of a1] (a2) {nay};
+\foreach \w [count=\i from 3,count=\j from 2] in {giá,xăng,dầu,trong,nước,giảm,mạnh} \node[hit,right=0.8mm of a\j] (a\i) {\w};
+\node[font=\small\bfseries] at (-0.5,-2.15) {$B$};
+\node[hit,anchor=base] (b3) at (a3.base |- 0,-2.2) {giá};
+\foreach \w [count=\i from 4,count=\j from 3] in {xăng,dầu,trong,nước,giảm,mạnh} \node[hit,right=0.8mm of b\j] (b\i) {\w};
+\foreach \s/\e/\y/\c in {1/5/-4.2/slate,2/6/-6.4/slate,3/7/-8.6/teal,4/8/-10.8/teal,5/9/-13/teal}
+  \draw[|-|,line width=1pt,color=\c] ($(a\s.south west)+(0,\y mm+1mm)$) -- ($(a\e.south east)+(0,\y mm+1mm)$);
+\node[align=left,font=\small,anchor=west] at (8.1,-0.1) {$|S(A)|=5,\quad |S(B)|=3$};
+\node[align=left,font=\small,anchor=west] at (8.1,-0.75) {$|S(A)\cap S(B)|=3$};
+\node[align=left,font=\small,anchor=west,color=teal] at (8.1,-1.45) {$C(B,A)=3/3=1$};
+\node[align=left,font=\small,anchor=west] at (8.1,-2.1) {$C(A,B)=3/5=0.6,\quad J=3/5=0.6$};
+\end{tikzpicture}
+\caption{Shingles of length 5 for two invented headlines. Bars mark the five shingles of $A$; the teal ones also occur in $B$. All
+of $B$ is contained in $A$, but not the other way round.}\label{fig:shingles}
+\end{figure}
+
+\subsection{MinHash and LSH banding}\label{sec:minhash}
+Let $h$ be a random hash function that orders all shingles, and $m_h(A)=\min_{x\in S(A)}h(x)$. The smallest element of
+$S(A)\cup S(B)$ is equally likely to be any of its members, and $m_h(A)=m_h(B)$ holds exactly when it lies in the
+intersection. Hence
+\begin{equation}
+\PP\bigl[m_h(A)=m_h(B)\bigr]=J(A,B),\qquad
+\hat J=\frac1K\sum_{k=1}^{K}\mathbf 1\bigl[m_{h_k}(A)=m_{h_k}(B)\bigr],\qquad
+\operatorname{sd}(\hat J)=\sqrt{\tfrac{J(1-J)}{K}}.
+\end{equation}
+With $K=\NNumPerm$ hash functions the standard deviation is at most \NMinhashSd{}. LSH cuts the signature into $b$ bands of $r$ rows and makes
+a pair a candidate if at least one band agrees completely, which happens with probability
+\begin{equation}\label{eq:lsh}
+\PP[\text{candidate}\mid J=s]=1-(1-s^{r})^{b}.
+\end{equation}
+This S-curve rises most steeply around $s^*\approx(1/b)^{1/r}$~\citep{mmds}. We need it at both ends of the scale
+(Figure~\ref{fig:scurve}). For \emph{candidate pairs} we want recall at low similarity: $(b,r)=(\NCandB,\NCandR)$, $s^*\approx\NCandMid$, so a pair
+with $J=0.2$ is found with probability \NCandPTwenty{}. For \emph{duplicates} we want precision at high similarity:
+$(b,r)=(\NDupB,\NDupR)$, $s^*\approx\NDupMid$. This second setting finds near-identical reposts (\NDupPNinetyEight{} at
+$J=0.98$) but misses many pairs close to the threshold (\NDupPNinety{} at $J=0.9$), so the number of removed duplicates is a lower bound.
+In both cases the hits are verified with exact set operations, so LSH causes misses but no false positives.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.66\textwidth,height=5.1cm,xmin=0,xmax=1,ymin=0,ymax=1.02,xlabel={Jaccard similarity $s$},ylabel={P(candidate)},
+ axis lines=left,tick align=outside,label style={font=\small},tick label style={font=\footnotesize},legend style={draw=none,fill=none,font=\small,
+ at={(1.03,0.6)},anchor=west,cells={anchor=west}},grid=major,grid style={sand}]
+\addplot[teal,line width=1.5pt,domain=0:1,samples=201]{1-(1-x^\NCandR)^\NCandB};
+\addplot[accent,line width=1.5pt,domain=0:1,samples=201]{1-(1-x^\NDupR)^\NDupB};
+\addplot[slate,dashed,line width=0.8pt] coordinates {(\NCandMid,0) (\NCandMid,1)};
+\addplot[slate,dashed,line width=0.8pt,forget plot] coordinates {(\NDupMid,0) (\NDupMid,1)};
+\legend{candidate pairs: $b{=}\NCandB{,}\,r{=}\NCandR$,duplicates: $b{=}\NDupB{,}\,r{=}\NDupR$,$s^*=(1/b)^{1/r}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Equation~\eqref{eq:lsh} for the two LSH indexes of the pipeline.}\label{fig:scurve}
+\end{figure}
+
+\subsection{Candidate pairs}
+A pair $(A,B)$ of different outlets, $A$ published first and $B$ at most \NMaxHours{} hours later, is a candidate if its cosine is at least
+\NMinCos{}, or if LSH finds it and the exact check gives a containment of at least \NLshVerify{} in one direction or a Jaccard similarity of at
+least \NLshJacVerify{}. The two conditions cover each other's gaps: cosine finds rewritten text, shingles find a shared passage inside
+otherwise different articles. The result is \NPairs{} pairs (Figure~\ref{fig:pairs}a).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/pairs.pdf}
+\caption{(a) Cosine and containment of all candidate pairs; pairs left of the dashed line ($\cos<\NMinCos$) were found only by LSH.
+(b) Edge probability of Section~\ref{sec:edge}; pairs with $p_e\ge0.5$ in dark teal.}\label{fig:pairs}
+\end{figure}
+
+\subsection{Stories}\label{sec:stories}
+A \emph{story} is a connected component of the undirected graph that joins two articles if their cosine is at least \NStoryCos{} or their larger
+containment is at least \NStoryCont{}. Components follow chains: if $A$ resembles $B$ and $B$ resembles $C$, all three belong together even if $A$ and
+$C$ share little. The same property can glue unrelated stories through one broad article, so daily digests are excluded and any component
+with more than \NMaxStory{} articles is split by raising both thresholds in steps of 0.05 until every part is small enough. We keep the
+\NStories{} stories with at least two outlets; they contain \NStoryArticles{} articles, at most \NStoryMax{} in one story.
+
+\subsection{Credits as evidence}\label{sec:credits}
+Some articles name their source: ``\emph{theo} (according to) TTXVN'', ``\emph{nguồn} (source): …'', a dateline, or a name in the last line. Rules for these
+patterns propose a span, and an alias dictionary maps it to an outlet or an agency (``Thông tấn xã Việt Nam'', ``VNA'' and
+``TTXVN'' are the same node). Phrases that name a person, ministry or company are rejected, self-credits are skipped, and photo credits are kept apart
+because they say nothing about the text. This gives \NCredits{} text credits in \NCreditArticles{} articles, \NCreditResolved{} of them resolved to a known medium. The most
+frequent external sources are \NTopCredits{}. Only \NOutletCredits{} credits name one of the nine outlets.

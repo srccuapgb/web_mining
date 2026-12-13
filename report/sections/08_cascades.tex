@@ -1,0 +1,29 @@
+\section{Cascades}\label{sec:casc}
+
+The \emph{cascade} of a story is the subtree below its origin. We measure its size, its depth, its largest level (breadth), and the time until the
+second, third and fifth outlet publishes the story. Size and depth alone do not say whether one source was used by everybody or
+whether the text was passed from hand to hand. \emph{Structural virality}~\citep{goel2016} does: it is the mean distance between all pairs of
+nodes of the cascade tree $T$ with $n\ge2$ nodes,
+\begin{equation}
+\nu(T)=\frac{1}{\binom n2}\sum_{u<v}d_T(u,v)=\frac{1}{\binom n2}\sum_{v\ne \text{origin}}s_v\,(n-s_v),
+\end{equation}
+where $s_v$ is the size of the subtree of $v$. The second form holds because the edge above $v$ lies on exactly $s_v(n-s_v)$ paths, and it needs only one
+pass over the tree. Figure~\ref{fig:virality} shows the two extremes.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[d/.style={circle,fill=teal,minimum size=3.2mm,inner sep=0},o/.style={d,fill=accent}]
+\node[o] (s) at (0,0.5) {}; \foreach \x in {-1.2,-0.6,0,0.6,1.2} {\node[d] (n) at (\x,-0.45) {}; \draw[slate] (s)--(n);}
+\node[font=\small,anchor=west] at (1.6,0.05) {star: $\nu=2(n-1)/n<2$};
+\begin{scope}[xshift=8cm]
+\node[o] (c0) at (-1.5,0) {}; \foreach \i [count=\j from 0] in {1,...,5} {\node[d] (c\i) at (-1.5+0.62*\i,0) {}; \draw[slate] (c\j)--(c\i);}
+\node[font=\small,anchor=west] at (2.0,0.05) {chain: $\nu=(n+1)/3$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two cascades with six nodes (origin in terracotta): $\nu\approx1.67$ for the star, $\nu\approx2.33$ for the chain.}\label{fig:virality}
+\end{figure}
+
+\paragraph{Fair comparison of origins} If the origin is an external source, the tree contains one more node and one more level than the same
+story without it, and all edges that leave the source are credited by definition, because a credit is what created them. When we
+compare external origins with article origins we therefore use the number of \emph{relay steps}, i.e.\ levels below the first article, and the credited share of
+\emph{article-to-article} edges only.

@@ -1,0 +1,61 @@
+\section{Introduction}\label{sec:intro}
+
+A reader who meets the same story in five newspapers within an hour cannot tell which newsroom reported it and which ones
+reused existing text. The question matters for media plurality (how many sources are really there?), for credit (who did the
+reporting?) and for tracing an error back to where it entered.
+
+Web pages cite each other with hyperlinks, and link analysis turns those links into measures of importance. News articles
+rarely link to their source, but they leave another trace: shared text. If article $B$ repeats passages of an earlier
+article $A$, the pair behaves like a hyperlink from $B$ to $A$. This report follows that idea from raw web pages to a ranked
+network of outlets (Figure~\ref{fig:pipeline}) and asks four questions.
+
+\begin{description}[leftmargin=3.1em,style=sameline,font=\bfseries\color{teal}]
+\item[RQ1] Can shared text between two outlets be told apart from separate coverage of the same event?
+\item[RQ2] Do graph methods find the origin of a story better than ``published first'', above all when publish times are noisy?
+\item[RQ3] Which outlets form propagation communities, and do these follow ownership?
+\item[RQ4] How far and how fast do stories spread, and does it matter whether the origin is an outlet or an external source?
+\end{description}
+
+\paragraph{Contributions}
+(i)~A polite, reproducible crawl of nine Vietnamese outlets over four weeks. (ii)~A two-factor edge model that separates
+``same story'' from ``shared text''. (iii)~Propagation trees that contain credited external sources as nodes and tolerate small
+errors in publish times. (iv)~An outlet-level study with the link-analysis and community methods of the course. (v)~An
+evaluation with labelled pairs and stories, strong simple baselines and a timestamp-noise experiment.
+
+\paragraph{Reading the edges}
+Throughout the report an edge $A\to B$ means \emph{text propagation}: text of $B$ also occurs in the earlier article $A$, either
+because it came from $A$ or because both used the same source. It is not a claim that one outlet copied another.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=9mm and 6.5mm,
+  box/.style={rectangle,rounded corners=2pt,draw=teal,line width=0.7pt,fill=white,align=center,font=\footnotesize,minimum height=11mm,
+              minimum width=27mm,inner sep=1pt},
+  data/.style={box,draw=slate,fill=sand!70},res/.style={box,draw=accent},
+  ar/.style={->,line width=0.8pt,color=slate}]
+\node[data] (web) {9 news sites\\[-2pt]{\scriptsize sitemaps, listings}};
+\node[box,right=of web] (crawl) {Polite crawler\\[-2pt]{\scriptsize robots.txt, delays}};
+\node[box,right=of crawl] (clean) {Text extraction,\\[-2pt]de-duplication};
+\node[box,right=of clean] (cand) {Candidate pairs\\[-2pt]{\scriptsize TF-IDF, LSH}};
+\node[box,right=of cand] (edge) {Edge model\\[-2pt]{\scriptsize $\PP(S)\cdot\PP(T)$}};
+\node[box,below=of clean] (cred) {Credit extraction\\[-2pt]{\scriptsize source nodes}};
+\node[box,below=of cand] (story) {Stories\\[-2pt]{\scriptsize components}};
+\node[box,below=of edge] (tree) {Propagation trees\\[-2pt]{\scriptsize arborescence}};
+\node[res,below=13mm of tree] (casc) {Cascades\\[-2pt]{\scriptsize size, steps, speed}};
+\node[res] (net) at (casc-|story) {Outlet network\\[-2pt]{\scriptsize flow and citation}};
+\node[res] (rank) at (casc-|cred) {PageRank, HITS,\\[-2pt]prestige};
+\node[res] (comm) at (casc-|crawl) {Communities\\[-2pt]{\scriptsize vs.\ ownership}};
+\node[res] (dash) at (casc-|web) {Dashboard};
+\draw[ar] (web)--(crawl); \draw[ar] (crawl)--(clean); \draw[ar] (clean)--(cand); \draw[ar] (cand)--(edge);
+\draw[ar] (clean)--(cred); \draw[ar] (cand)--(story); \draw[ar] (edge)--(tree); \draw[ar] (story)--(tree);
+\draw[ar] (cred.south) -- ++(0,-3.2mm) -| ([xshift=-8mm]tree.south);
+\draw[ar] (tree)--(casc); \draw[ar] ([xshift=4mm]tree.south) -- ++(0,-7.5mm) -| (net.north);
+\draw[ar] (net)--(rank); \draw[ar] (net.south) -- ++(0,-3mm) -| (comm.south);
+\begin{scope}[on background layer]
+\node[fit=(casc)(net)(rank)(comm),fill=accent!9,rounded corners=3pt,inner sep=5mm,inner xsep=2.2mm] (grp) {};
+\end{scope}
+\draw[ar] (grp.west|-dash)--(dash);
+\end{tikzpicture}
+\caption{Processing pipeline. Sand: input; teal: processing steps; terracotta: analyses built on the trees.}
+\label{fig:pipeline}
+\end{figure}

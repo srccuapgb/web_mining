@@ -1,0 +1,18 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Text reuse} Broder introduced resemblance and containment of shingle sets and the MinHash estimate of the
+former~\citep{broder1997,broder2000}; locality-sensitive hashing (LSH) makes the search for similar pairs
+sub-quadratic~\citep{indyk1998,mmds}. The METER corpus studied how newspapers reuse agency text and showed that reuse is
+a matter of degree, from verbatim to rewritten~\citep{clough2002}. \citet{smith2013} found reprinted texts in
+nineteenth-century newspapers by aligning pages that share $n$-grams.
+
+\paragraph{Diffusion of news} \citet{leskovec2009} followed short quoted phrases through the news cycle and described the lag
+between mainstream media and blogs. NetInf infers a hidden diffusion network from the times at which nodes adopt an
+item~\citep{gomez2010}; there, as here, each cascade is explained by a tree in which every node has one parent. We also observe
+the text itself and explicit credits, so times need not carry all the evidence. \citet{goel2016} proposed structural virality to tell
+broadcast-like cascades from person-to-person ones.
+
+\paragraph{Link analysis} PageRank~\citep{page1999} and HITS~\citep{kleinberg1999} rank nodes of a directed graph, prestige and
+betweenness come from social network analysis~\citep{freeman1977,liu2011}, and modularity underlies the community methods
+we use~\citep{newman2004,blondel2008}. Optimum branchings are due to \citet{chuliu1965} and \citet{edmonds1967}.
+Our work combines these parts: the links are inferred from text, and the ranking methods run on the inferred graph.

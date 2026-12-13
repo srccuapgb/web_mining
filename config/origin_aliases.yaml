@@ -1,0 +1,9 @@
+# Story-origin labels: spellings used by the annotators -> one canonical source id.
+# Keys are canonical ids; values are slugs (lower case, no accents, no text in brackets, letters and digits only),
+# see analysis/label_sheet.py:origin_slug. Only names of the SAME source are merged here.
+sovhttninhbinh: [sovanhoavathethaoninhbinh]
+ubndquangngai: [ubndtinhquangngai]
+ubndcamau: [ubndtinhcamau]
+fpt: [btcaulacgrandprizefpt]                       # organiser of the Au Lac Grand Prize
+bochinhtri: [ketluan123kltwcuabochinhtri]          # Conclusion 123-KL/TW is a Politburo document
+benhvienuongbi: [bvubi, benhvienvietnamthuydienuongbi]

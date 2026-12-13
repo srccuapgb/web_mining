@@ -17,6 +17,7 @@ The slow crawl commands (Step 1) are listed at the top as comments and are run s
 | 7 | `link_analysis.py` | `outlet_ranking.csv`, `outlet_edges.csv`, `communities.csv`, `rank_correlations.csv`, `outlet_network.png` |
 | 8 | `cascades.py` | `cascades.csv`, `cascades_summary.csv`, `outlet_accelerator.csv`, plots |
 | 9 | `noise_experiment.py` | `noise_experiment.csv`, `noise_experiment.png` |
+| 10 | `gold_eval.py` | `gold_eval.json` (agreement, held-out edge-model test, story-origin summary) |
 
 ```bash
 bash scripts/run_pipeline.sh
@@ -25,11 +26,10 @@ NEWS_DB=data/news_v2.db RESULTS_DIR=data/results TREE_PARAMS=data/results/tree_p
 ORIGIN_ANNOTATORS="human:*" bash scripts/run_pipeline.sh
 ```
 
-`ORIGIN_ANNOTATORS` defaults to the provisional LLM story labels (`agent:llm-s*`). Switch it to
-`human:*` once blind human labels exist. If `TREE_PARAMS` does not exist, `build_trees.py` uses its
+`ORIGIN_ANNOTATORS` defaults to the gold story labels (`human:*`); `agent:llm-s*` selects the old LLM labels. If `TREE_PARAMS` does not exist, `build_trees.py` uses its
 default parameters.
 
-On the final data (51k articles, 40.6k pairs) the whole pipeline runs in about 7 minutes on a laptop.
+On the final data (51k articles, 40.6k pairs) the whole pipeline runs in about 10 minutes on a laptop.
 
 ## 5.2 Dashboard — `app/dashboard.py`
 
@@ -57,7 +57,7 @@ The labelling app (`app/label_app.py`, Step 3) is a separate Streamlit app.
 ## 5.3 Tests
 
 ```bash
-pytest -q          # whole suite: 169 tests (backfill 66, text 55, eval 17, graph 15, dashboard 16)
+pytest -q          # whole suite: 179 tests
 ```
 
 The tests run offline. Text fixture tests are skipped when `data/fixtures/` is missing, because article

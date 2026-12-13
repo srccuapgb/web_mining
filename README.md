@@ -11,8 +11,9 @@ cascade analysis) to find original sources, hubs and propagation communities. We
 with the simple "who published first" baseline, including when publish times are noisy.
 
 - Full project description: **[docs/OVERVIEW.md](docs/OVERVIEW.md)**
-- Results: [docs/RESULTS.md](docs/RESULTS.md) · Report draft: [docs/REPORT.md](docs/REPORT.md)
-- Remaining work and team assignments: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md)
+- Results: [docs/RESULTS.md](docs/RESULTS.md) · Final report: [report/Group10_Finalreport.pdf](report/Group10_Finalreport.pdf)
+- Slides: [docs/presentation/Group10_Slide.pdf](docs/presentation/Group10_Slide.pdf)
+- Work distribution: [docs/TEAM_PLAN.md](docs/TEAM_PLAN.md)
 - Design decisions: [docs/DECISIONS.md](docs/DECISIONS.md) · Database schema: [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md)
 
 ## Status
@@ -22,11 +23,11 @@ with the simple "who published first" baseline, including when publish times are
 | 0 | Phase A prototype (RSS crawler, 199 labelled pairs, outlet graph) | Done (progress report, 23 Nov) |
 | 1 | Data collection: sitemap/listing backfill, 9 outlets, 4 weeks — [doc](docs/steps/01_data_collection.md) | Done: 51,508 articles, 9/9 outlets complete |
 | 2 | Text processing: credits, dedup, candidate pairs, stories — [doc](docs/steps/02_text_processing.md) | Done (final crawl) |
-| 3 | Annotation and edge model — [doc](docs/steps/03_annotation_edge_model.md) | Done with provisional labels; blind human gold pending |
-| 4 | Propagation trees, link analysis, cascades, noise experiment — [doc](docs/steps/04_graph_analysis.md) | Done; validated on synthetic data |
+| 3 | Annotation and edge model — [doc](docs/steps/03_annotation_edge_model.md) | Done; trained and scored out-of-fold on the gold set |
+| 4 | Propagation trees, link analysis, cascades, noise experiment — [doc](docs/steps/04_graph_analysis.md) | Done; evaluated on synthetic data and gold stories |
 | 5 | Dashboard and end-to-end pipeline — [doc](docs/steps/05_dashboard_pipeline.md) | Done |
-| 6 | Results — [RESULTS.md](docs/RESULTS.md), [decisions](docs/DECISIONS.md), [progress log](docs/PROGRESS.md) | Final crawl done; label-dependent numbers wait for the human gold set |
-| 7 | Blind human gold labels — [guide](docs/LABELLING.md), [team plan](docs/TEAM_PLAN.md) | **To do (team)** |
+| 6 | Results — [RESULTS.md](docs/RESULTS.md), [decisions](docs/DECISIONS.md), [progress log](docs/PROGRESS.md) | Done (final crawl, gold-set evaluation) |
+| 7 | Gold labels — [guide](docs/LABELLING.md), [how they are counted (D13)](docs/DECISIONS.md), [model on gold labels (D14)](docs/DECISIONS.md) | Done |
 
 ## Phase A (progress report, 23 Nov 2026)
 

@@ -1,8 +1,7 @@
 # Hướng dẫn gán nhãn gold (dành cho thành viên nhóm)
 
-Mục tiêu: tạo bộ nhãn **của người, gán mù** để đánh giá edge model và việc tìm nguồn gốc story.
-Hiện các kết quả trên dữ liệu thật vẫn dựa trên nhãn tạm do LLM gán (xem [DECISIONS.md](DECISIONS.md) D3),
-nên đây là bước quan trọng nhất còn lại của project.
+Mục tiêu: tạo bộ nhãn để huấn luyện và đánh giá edge model, và để đánh giá việc tìm nguồn gốc story.
+Việc gán nhãn đã xong ngày 13/12; cách đếm nhãn ở [DECISIONS.md](DECISIONS.md) D13 và D14.
 
 ## Mỗi người làm gì
 
@@ -61,13 +60,15 @@ python analysis/sample_gold.py                                   # 300 cặp + 8
 python analysis/label_package.py make                            # -> data/gold/label_package.db, cập nhật snapshot story
 python analysis/label_sheet.py make --annotator 1=ngoc_anh 2=mai_duong 3=thuy_linh 4=gia_bao   # -> data/gold/to_send/
 # ... nhận lại file Excel của 4 người vào data/gold/returned/, chuyển từng file sang .db ...
+python analysis/label_sheet.py check data/gold/returned/*.xlsx   # phần overlap có file nào trùng nhau (chép) không?
 for f in data/gold/returned/*.xlsx; do python analysis/label_sheet.py to-db "$f"; done   # in ra ô còn trống/sai
+#   --slot-only: bỏ phần overlap của một file bị trùng; --annotator <tên>: dùng khi ô B2 bị sửa
 python analysis/label_package.py import data/gold/returned/*.db --dry-run
 python analysis/label_package.py import data/gold/returned/*.db
 python analysis/agreement.py report                              # κ giữa người–người và người–LLM
 python analysis/agreement.py adjudicate                          # nhãn chốt cho các cặp overlap (đa số)
 python analysis/agreement.py scores                              # AUC/F1 của các đặc trưng trên nhãn người
-ORIGIN_ANNOTATORS="human:*" bash scripts/run_pipeline.sh         # fit + đánh giá lại trên nhãn người
+bash scripts/run_pipeline.sh                                     # chạy lại, gồm gold_eval.py (đánh giá trên nhãn người)
 ```
 
 `import` khớp cặp bài theo URL và story theo mức trùng bài (Jaccard ≥ 0.5), nên vẫn đúng khi database chính

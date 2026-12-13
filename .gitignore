@@ -10,3 +10,16 @@ slides/
 *.db-shm
 .pytest_cache/
 .DS_Store
+
+build/
+
+# LaTeX auxiliary files
+report/*.aux
+report/*.bbl
+report/*.blg
+report/*.log
+report/*.out
+report/*.toc
+report/*.synctex.gz
+report/*.xdv
+report/main.pdf

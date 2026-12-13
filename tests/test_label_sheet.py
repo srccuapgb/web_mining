@@ -88,3 +88,34 @@ def test_filled_sheet_to_db_and_import(package):
 
     t = lp.import_packages(master, [str(tmp / "an.db")])
     assert t == dict(pairs=1, pairs_missing=0, stories=2, stories_unmatched=0)
+
+
+def test_origin_slug_and_aliases(tmp_path):
+    assert ls.origin_slug("UBND tỉnh Cà Mau (Quyết định 1)") == "ubndtinhcamau"
+    assert ls.origin_slug("ubnd-quangngai") == "ubndquangngai"
+    assert ls.origin_slug("Đăng Quang Watch") == ls.origin_slug("dangquangwatch")
+    al = ls.load_origin_aliases()
+    assert al["ubndtinhcamau"] == "ubndcamau"
+    assert not set(al) & set(al.values())                     # an alias is never itself a canonical id
+
+
+def test_check_flags_copied_overlap_and_slot_only(package):
+    _, gold, pkg, tmp = package
+    out = tmp / "send"
+    ls.make_sheets(pkg, gold, str(out), {1: "an", 2: "binh", 3: "chi"})
+    for name, labels, note in (("an", ("near", "same_event"), "x"), ("binh", ("near", "same_event"), "x"),
+                               ("chi", ("near", "same_event"), "khác")):
+        wb = load_workbook(out / f"nhan_gold_{name}.xlsx")
+        ws = wb[ls.PAIR_SHEET]
+        ws["B2"], ws["B3"], ws["E2"], ws["E3"] = *labels, note, note
+        if name == "binh":
+            ws["B4"] = "unrelated"                            # slot pair
+        wb[ls.STORY_SHEET]["B2"], wb[ls.STORY_SHEET]["D2"] = "unclear", note
+        wb.save(out / f"nhan_gold_{name}.xlsx")
+    r = ls.check_independence([str(out / f"nhan_gold_{n}.xlsx") for n in ("an", "binh", "chi")], gold)
+    flagged = {(x.file_1, x.file_2) for x in r[r.not_independent].itertuples()}
+    assert flagged == {("nhan_gold_an.xlsx", "nhan_gold_binh.xlsx")}   # same labels alone are not enough
+
+    res = ls.sheet_to_db(str(out / "nhan_gold_binh.xlsx"), pkg, str(tmp / "b.db"), annotator="Binh B",
+                         slot_only_gold=gold)
+    assert res["annotator"] == "human:binh_b" and res["pairs"] == 1 and res["stories"] == 0

@@ -25,10 +25,10 @@ EDGE_NOTE = (
     "*uncredited* = không ghi nguồn. Nguồn ngoài được ghi (TTXVN, Reuters, …) là nút `EXT:<id>`."
 )
 LIMIT_NOTE = (
-    "**Giới hạn (limitation).** Các thông cáo chính thức (bộ, ngành, công an, thời tiết…) không được ghi nguồn "
-    "thì không nhìn thấy được: khi hai tòa soạn cùng dùng một thông cáo như vậy, mạng lưới sẽ hiện cạnh giữa bài "
-    "đăng sớm hơn và bài đăng muộn hơn. Theo nhãn của các agent, ~89% cặp có độ chứa (containment) cao được đánh "
-    "giá là *nguồn chung* (common source). Nhãn hiện tại do agent LLM gán (tạm thời), chưa phải nhãn người."
+    "**Giới hạn (limitation).** Thông cáo chính thức (bộ, ngành, công an, thời tiết…) không phải là nút trong "
+    "đồ thị, kể cả khi bài có nhắc tới: khi hai tòa soạn cùng dùng một thông cáo như vậy, mạng lưới sẽ hiện cạnh giữa bài "
+    "đăng sớm hơn và bài đăng muộn hơn. Theo bộ gold của nhóm, phần lớn cặp có văn bản lan truyền là do *nguồn chung* "
+    "(common source), không phải bài này lấy từ bài kia."
 )
 
 PAGES = ["Tổng quan", "Câu chuyện", "So sánh cặp bài", "Hồ sơ tòa soạn", "Mạng lưới", "Kết quả"]
@@ -161,17 +161,15 @@ def page_overview():
     st.markdown(f"P(edge) = **{m.get('chosen', 'P(same story) × P(text reuse)')}**")
     k = st.columns(4)
     ss, tr = m.get("same_story_cv", {}), m.get("text_reuse_cv_on_human_legacy", {})
-    k[0].metric("P(same story) — CV AUC", f"{ss.get('auc', float('nan')):.3f}", help=f"n = {ss.get('n')} (agent labels)")
+    k[0].metric("P(same story) — CV AUC", f"{ss.get('auc', float('nan')):.3f}", help=f"n = {ss.get('n')} cặp gold, CV 5 fold theo nhóm bài")
     k[1].metric("P(text reuse) — CV AUC", f"{tr.get('auc', float('nan')):.3f}",
-                help=f"n = {tr.get('n')} human:legacy (không mù — annotators saw overlap5)")
+                help=f"n = {tr.get('n')} cặp gán nhãn trước đó (người gán thấy điểm overlap)")
     k[2].metric("Cặp p ≥ 0.5", f"{m.get('pairs_p_ge_0.5', 0):,}")
-    k[3].metric("Nhãn huấn luyện (agent)", f"{m.get('n_train', '?')} cặp")
+    k[3].metric("Cặp gold", f"{m.get('n_gold', '?')}")
     rows = []
     for name, d in (m.get("baselines") or {}).items():
-        rows.append({"mô hình": f"baseline: {name}", **d})
-    for name, d in (m.get("reuse_v1_cv") or {}).items():
-        rows.append({"mô hình": f"reuse_v1 (D9) {name}", **d})
-    for key in ["same_story_cv", "text_reuse_cv_on_human_legacy", "product_vs_agent_reuse_v1",
+        rows.append({"mô hình": f"P(same story), chỉ {name}", "auc": d})
+    for key in ["same_story_cv", "text_reuse_cv_on_human_legacy",
                 "legacy_human_derived_cont_alone"]:
         if key in m:
             rows.append({"mô hình": key, **m[key]})
@@ -413,7 +411,7 @@ def page_network():
     c1, c2 = st.columns(2)
     thr = c1.slider("Hiện nút EXT có PageRank ≥", 0.0, float(max(ext_pr.max() if len(ext_pr) else 0.1, 0.02)), 0.02,
                     step=0.005, format="%.3f", key="ext_thr")
-    min_count = c2.slider("Chỉ hiện cạnh có số lượng ≥", 1, int(max(oe["count"].max(), 2)), 5, key="min_count")
+    min_count = c2.slider("Chỉ hiện cạnh có số lượng ≥", 1, int(max(oe["count"].max(), 2)), min(100, int(oe["count"].max())), key="min_count")
     html, comm, n_nodes, n_edges = U.outlet_network_html(rk, oe, thr, min_count)
     st.caption(f"{n_nodes} nút, {n_edges} cạnh. Cỡ nút = PageRank; màu = cộng đồng Louvain; hộp xám = nguồn ngoài; "
                "độ dày cạnh = số cạnh cây (A → B: văn bản lan từ A sang B). Kéo/zoom để xem; di chuột lên cạnh để xem "
@@ -458,9 +456,9 @@ def page_results():
         missing("noise_experiment.csv")
     else:
         n = int(ne["n_stories"].max()) if "n_stories" in ne else None
-        st.warning(f"Tạm thời (provisional): đánh giá trên n = {n} câu chuyện có nhãn nguồn gốc do agent gán "
-                   "(agent:llm-s*), gồm cả các câu chuyện dùng để fit (--include-train). Khoảng tin cậy rất rộng; "
-                   "cần nhãn người (human blind labels) trước khi kết luận.")
+        st.info(f"Đánh giá trên n = {n} câu chuyện có nhãn nguồn gốc trong bộ gold của nhóm (bỏ các câu chuyện "
+                "'unclear'). Nhiều nguồn gốc là thông cáo không được ghi nguồn nên không có trong đồ thị: không phương "
+                "pháp nào đạt được Acc@1 = 1. Khoảng tin cậy rộng, chỉ nên đọc như xu hướng.")
         metric = st.radio("Chỉ số", ["acc1", "mrr"], horizontal=True, key="noise_metric",
                           format_func=lambda m: {"acc1": "Acc@1", "mrr": "MRR"}[m])
         methods = [m for m in METHOD_ORDER if m in set(ne["method"])] + \

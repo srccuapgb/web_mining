@@ -1,0 +1,25 @@
+\section{Conclusion}\label{sec:conclusion}
+
+Shared text works as an implicit hyperlink. From four weeks of nine Vietnamese outlets we built such links, explained each story by a propagation tree, and ranked the sources.
+\textbf{RQ1:} text propagation can be detected with AUC around \NAucPropModel{}, but a plain cosine score is about equally good, and even the labels often disagree on who derived from whom.
+\textbf{RQ2:} ``published first'' is a poor guide to the origin. Credits carry most of the signal: counting them finds the origin as often as the tree, except under timestamp noise on synthetic stories, where
+a time tolerance makes the tree clearly more robust. On real stories most origins lie outside the graph. \textbf{RQ3:} the outlets form one dense network with a state-media core around TTXVN; communities are weak and follow ownership only in part.
+\textbf{RQ4:} stories spread fast and in shallow, star-like cascades; stories from external sources are larger and reach further outlets sooner, but not by longer chains.
+
+The most useful next steps are to turn offices and companies named in the text into nodes, to label more stories with a reachable origin, and to fit the tree weights on them.
+
+\section*{Work distribution}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Member & Main responsibility & Share\\
+\midrule
+Phạm Thị Ngọc Anh & edge model, evaluation design, coordination & 25\%\\
+Trần Mai Dương & crawling, text processing, credit extraction, ownership data & 25\%\\
+Vũ Thuỳ Linh & propagation trees, link analysis, communities & 25\%\\
+Phạm Gia Bảo & cascades, noise experiment, dashboard, presentation & 25\%\\
+\midrule
+All members & labelling of pairs and stories, report & \\
+\bottomrule
+\end{tabularx}
+\end{center}
