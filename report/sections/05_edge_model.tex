@@ -25,7 +25,7 @@ The model is linear in the log-odds, $\ln\frac{p}{1-p}=w^\top z+w_0$, which is w
 coefficients can be read directly. For $S$ the classes are unbalanced, so errors are weighted by $c_y=n/(2n_y)$; for $T$ we set $c_y=1$.
 
 \paragraph{Training data} $\PP(S)$ is trained on the \NGoldPairs{} labelled pairs of Section~\ref{sec:eval} (target: not \emph{unrelated}), and
-$\PP(T)$ on \NCvReuseN{} earlier pairs labelled by the group (\NCvReusePos{} positive). Because the gold pairs also serve for evaluation, we never score a
+$\PP(T)$ on a separate development set of \NCvReuseN{} pairs that the group labelled for the reuse question alone (\NCvReusePos{} positive). Because the gold pairs also serve for evaluation, we never score a
 pair with a model that has seen it: the pairs are divided into five folds and each pair receives the prediction of the model trained on the
 other four. Two pairs that share an article are not independent, so folds are formed over the connected components of the graph ``pairs sharing an
 article'' (grouped cross-validation). The final model for the whole corpus uses all labelled pairs.
@@ -34,7 +34,7 @@ article'' (grouped cross-validation). The final model for the whole corpus uses 
 features (the two containments, Jaccard) share their effect, so a small or negative coefficient does not mean that a feature is
 useless alone, and the credit feature is 0
 because no labelled pair contains such a credit. In cross-validation $\PP(S)$ reaches AUC \NCvSameAuc{} and $\PP(T)$ \NCvReuseAuc{}; the second value is optimistic because
-the overlap score was visible when those earlier pairs were labelled. Applied to the corpus, \NPairsP{} pairs (\NPairsPShare{}) have $p_e\ge0.5$
+the overlap score was visible while these pairs were labelled. Applied to the corpus, \NPairsP{} pairs (\NPairsPShare{}) have $p_e\ge0.5$
 (Figure~\ref{fig:pairs}b). The distribution is U-shaped: most pairs are decided clearly.
 
 \begin{figure}[t]

@@ -1,12 +1,21 @@
 \section{Conclusion}\label{sec:conclusion}
 
-Shared text works as an implicit hyperlink. From four weeks of nine Vietnamese outlets we built such links, explained each story by a propagation tree, and ranked the sources.
-\textbf{RQ1:} text propagation can be detected with AUC around \NAucPropModel{}, but a plain cosine score is about equally good, and even the labels often disagree on who derived from whom.
-\textbf{RQ2:} ``published first'' is a poor guide to the origin. Credits carry most of the signal: counting them finds the origin as often as the tree, except under timestamp noise on synthetic stories, where
-a time tolerance makes the tree clearly more robust. On real stories most origins lie outside the graph. \textbf{RQ3:} the outlets form one dense network with a state-media core around TTXVN; communities are weak and follow ownership only in part.
-\textbf{RQ4:} stories spread fast and in shallow, star-like cascades; stories from external sources are larger and reach further outlets sooner, but not by longer chains.
+This project treated shared text as an implicit hyperlink between news articles. From four weeks of articles from nine Vietnamese
+outlets we inferred such links, explained each story by a propagation tree and ranked the outlets and agencies that act as sources.
 
-The most useful next steps are to turn offices and companies named in the text into nodes, to label more stories with a reachable origin, and to fit the tree weights on them.
+Text propagation between two articles can be detected with an AUC of about \NAucPropModel{}, but a plain cosine score does almost as well,
+and even our own labels often disagree on which article was derived from which. Publication order turned out to be a poor guide to the
+origin of a story. Credits carry most of the signal, and counting them finds the origin as often as the tree does; the tree pulls clearly
+ahead only when publish times are noisy, where its time tolerance makes it much more robust on synthetic stories. On real stories, most
+origins are public bodies that lie outside the graph.
+
+At the level of the market, the nine outlets form one dense network with a state-media core around TTXVN and VietnamPlus. Communities are
+weak and follow ownership only in part. Stories spread quickly but in shallow, star-like cascades, and stories that start at an external
+source grow larger and reach more outlets sooner, without being passed along longer chains. Very little of the text that moves between
+outlets is credited to the outlet it came from.
+
+The most useful next steps are to turn the offices and companies named in the text into nodes of the graph, to label more stories with a
+reachable origin, and to fit the tree weights on those stories instead of setting them by hand.
 
 \section*{Work distribution}
 \begin{center}\small
@@ -14,8 +23,8 @@ The most useful next steps are to turn offices and companies named in the text i
 \toprule
 Member & Main responsibility & Share\\
 \midrule
-Phạm Thị Ngọc Anh & edge model, evaluation design, coordination & 25\%\\
-Trần Mai Dương & crawling, text processing, credit extraction, ownership data & 25\%\\
+Phạm Thị Ngọc Anh & crawling, text processing, credit extraction, ownership data & 25\%\\
+Trần Mai Dương & edge model, evaluation design, coordination & 25\%\\
 Vũ Thuỳ Linh & propagation trees, link analysis, communities & 25\%\\
 Phạm Gia Bảo & cascades, noise experiment, dashboard, presentation & 25\%\\
 \midrule

@@ -1,15 +1,16 @@
 \section{Results}\label{sec:results}
 
-\subsection{RQ1: shared text or separate coverage?}
+\subsection{Shared text or separate coverage?}
 
-\paragraph{Agreement between votes} On the \NPairsShared{} pairs with three votes (Table~\ref{tab:agree}) the question ``same story?'' is answered consistently
-($\kappa=\NKSame$), all five labels moderately ($\NKFive$), and ``derived?'' poorly ($\NKDer$). When two texts share a paragraph it is often impossible to see whether $B$
-took it from $A$ or both took it from a third text. We therefore use \emph{text propagation}, which does not ask for the direction of copying, as the
-main target, and read results for \emph{derived} with care.
+Before looking at any model it is worth asking how well people agree on these pairs. On the \NPairsShared{} pairs with three votes
+(Table~\ref{tab:agree}), the question ``same story?'' is answered consistently ($\kappa=\NKSame$) and the five labels moderately well
+($\NKFive$), but ``derived?'' only poorly ($\NKDer$). The reason is easy to see: when two texts share a paragraph, it is often
+impossible to see whether $B$ took it from $A$ or both took it from a third text. For this reason \emph{text propagation}, which does not ask
+for the direction of copying, is our main target, and results for \emph{derived} should be read with care.
 
-\paragraph{What the candidate pairs contain} By majority over the five labels there are \NGoldLabelCounts{} pairs; a tie takes the label with less reuse, so more pairs are positive for \emph{derived} (\NPosDer{}) than the last three counts add up to. Weighted to the population (Table~\ref{tab:pop}), nearly all candidate pairs tell the
-same story (\NShareSame{}), about half show text propagation (\NShareProp{}), but only \NShareDer{} are one article made from another. According to the labels, outlets share
-text mostly through a common source, and seldom by rewriting one another. Filtering by $p_e\ge0.5$ raises the share of text propagation to \NHiShareProp{}.
+By majority over the five labels the sample contains \NGoldLabelCounts{} pairs; a tie takes the label with less reuse, so more pairs are positive for \emph{derived} (\NPosDer{}) than the last three counts add up to. Weighted to the population (Table~\ref{tab:pop}), nearly all candidate pairs tell the
+same story (\NShareSame{}) and about half show text propagation (\NShareProp{}), but only \NShareDer{} are one article made from another.
+In other words, outlets mostly share text because they draw on a common source, and seldom because one rewrites another. Filtering by $p_e\ge0.5$ raises the share of text propagation to \NHiShareProp{}.
 
 \begin{table}[!htb]
 \begin{minipage}[t]{0.43\textwidth}\centering\small
@@ -34,14 +35,15 @@ text mostly through a common source, and seldom by rewriting one another. Filter
 \caption{ROC curves for the three targets.}\label{fig:roc}
 \end{figure}
 
-\paragraph{Edge model against single scores} Table~\ref{tab:auc} and Figure~\ref{fig:roc} give a sober picture. For text propagation $p_e$ reaches AUC \NAucPropModel{},
+How does the edge model compare with a single similarity score? Table~\ref{tab:auc} and Figure~\ref{fig:roc} give a sober picture. For text propagation $p_e$ reaches AUC \NAucPropModel{},
 cosine alone \NAucPropCos{}, with strongly overlapping intervals: we cannot claim that the model ranks pairs better. For \emph{derived}, containment is slightly
 ahead (\NAucDerCont{} against \NAucDerModel{}). For \emph{same story} cosine is best (\NAucSameCos{}); our same-story factor $\PP(S)$ alone comes close (\NCvSameAuc{}), but the product $p_e$ does not
 (\NAucSameModel{}), because it is low for same-story pairs without shared text. That is intended: such pairs are no edges. With stratum weights all
 values for text propagation are lower ($p_e$ \NWAucPropModel{}, Jaccard \NWAucPropJac{}, cosine \NWAucPropCos{}), and the picture is the same.
 
-So for the two reuse targets the model matches, but does not beat, the best single feature, and which feature is best changes with the target. Its value is one interpretable number for both.
-The tree needs a \emph{probability}, since the log-odds in Equation~\eqref{eq:score} are compared with the
+For the two reuse targets, then, the model matches the best single feature without beating it, and which feature is best changes from
+one target to the next. What the model offers is one interpretable number that works for both. This matters for the next step, because
+the tree needs a \emph{probability}: since the log-odds in Equation~\eqref{eq:score} are compared with the
 threshold $\theta$; a cosine of 0.6 has no such meaning. At the fixed threshold 0.5, $p_e$ finds \NPropR{} of the propagation pairs with precision \NPropP{} ($F_1=\NPropF$), while
 containment $\ge0.5$ is more precise but finds only a part of them (Table~\ref{tab:prf}). The low precision for \emph{derived} follows from the target: $p_e$ accepts texts with a common source, which the stricter label excludes.
 
@@ -51,12 +53,12 @@ containment $\ge0.5$ is more precise but finds only a part of them (Table~\ref{t
 \tab{prf}
 \end{table}
 
-\subsection{RQ2: finding the origin}
+\subsection{Where does a story start?}
 
-\paragraph{Synthetic stories} Figure~\ref{fig:noise}a and Table~\ref{tab:noise} show the effect of noise when the true origin is known. With nearly exact times, credits settle most
-cases: counting them gives \NSynthTopCreditZero{}, PageRank \NSynthPageRankZero{}, the strict arborescence \NSynthTreeZero{}, the earliest article only \NSynthFirstZero{}. With $\sigma=60$ minutes the strict
+\paragraph{Synthetic stories} We start with the synthetic stories, where the true origin is known (Figure~\ref{fig:noise}a and Table~\ref{tab:noise}).
+With nearly exact times, credits settle most cases: counting them gives \NSynthTopCreditZero{}, PageRank \NSynthPageRankZero{}, the strict arborescence \NSynthTreeZero{}, the earliest article only \NSynthFirstZero{}. With $\sigma=60$ minutes the strict
 arborescence falls to \NSynthTreeSixty{}, PageRank to \NSynthPageRankSixty{} and credit counting, which needs the time whenever the true origin is an article, to \NSynthTopCreditSixty{}. The strict tree and PageRank orient each pair by the noisy
-times, so a swapped pair becomes a wrong edge whatever the algorithm does with it afterwards. The global optimisation does \emph{not} protect against this. The time tolerance does: the
+times, so a swapped pair becomes a wrong edge whatever the algorithm does with it afterwards. Global optimisation alone does \emph{not} protect against this, but the time tolerance does. The
 tolerant arborescence keeps \NSynthTreeTolSixty{}, because containment and credits can turn an edge around. Without added noise it is on a par with credit counting (\NSynthTreeTolZero{}), and in addition it
 assigns the correct parent to a share of \NSynthParentAcc{} of the test articles.
 
@@ -67,7 +69,7 @@ assigns the correct parent to a share of \NSynthParentAcc{} of the test articles
 the share of gold origins that exist as nodes.}\label{fig:noise}
 \end{figure}
 
-\paragraph{Real stories} The gold stories are much harder, and Table~\ref{tab:origins} explains why. Of \NGoldStories{} stories, \NUnclear{} have no single origin. Of the remaining
+\paragraph{Real stories} The labelled stories are much harder, and Table~\ref{tab:origins} shows why. Of \NGoldStories{} stories, \NUnclear{} have no single origin. Of the remaining
 \NUsable{}, the origin of \NUnreach{} is a ministry, police force, provincial authority, hospital or company. Articles do name these sources, but our graph has nodes only for articles and credited media. Only \NReach{} origins are nodes, so \emph{no} ranking method can exceed
 $\NReach/\NUsable=\NCeiling$. Acc@1 is \NGoldFirstZero{} for the earliest article, \NGoldFirstCreditZero{} for first published + credit, \NGoldPageRankZero{} for PageRank and
 \NGoldTreeZero{} for the strict tree; the tolerant tree and plain credit counting both reach \NGoldTreeTolZero{}, close to the ceiling, and stay there under noise (\NGoldTreeTolSixty{} and \NGoldTopCreditSixty{}).
@@ -84,14 +86,14 @@ $\NReach/\NUsable=\NCeiling$. Acc@1 is \NGoldFirstZero{} for the earliest articl
 \tab{origins}
 \end{table}
 
-These numbers support two statements. Credits matter: of the reachable origins, \NReachExt{} are external sources, and the methods that make direct use of credits are far ahead of
-publication order. (HITS fails although it sees the credits: its authority score moves to the article with the densest links.) And the sample is too small to rank the credit-aware methods, whose intervals overlap almost completely. In particular, the tree does not beat
-counting credits when the question is only ``where did it start?''. What it adds is the parent of every other article, i.e.\ the propagation structure that the outlet network and the cascades need. Noise changes the gold results little,
+We draw two conclusions from these numbers. First, credits matter: of the reachable origins, \NReachExt{} are external sources, and the methods that make direct use of credits are far ahead of
+publication order. (HITS fails although it sees the credits: its authority score moves to the article with the densest links.) Second, the sample is too small to rank the credit-aware methods, whose intervals overlap almost completely. If the only question is ``where did it start?'', the tree does not beat
+counting credits. What it adds is a parent for every other article, that is, the propagation structure on which the outlet network and the cascades are built. Noise changes the gold results little,
 because the correct answers are credited sources, whose identity does not depend on times.
 
-\subsection{Outlets: where does the text come from?}
+\subsection{Which outlets are the sources?}
 
-\paragraph{Ranking} \NPrTopName{}, the national news agency, has the highest PageRank (\NPrTop{}), followed by \NPrSecondName{} (\NPrSecond{}), the agency's own online newspaper (Table~\ref{tab:rank}). The single
+\paragraph{Ranking} Unsurprisingly, \NPrTopName{}, the national news agency, has the highest PageRank (\NPrTop{}), followed by \NPrSecondName{} (\NPrSecond{}), the agency's own online newspaper (Table~\ref{tab:rank}). The single
 edge TTXVN$\to$VietnamPlus carries \NFlowTtxvnVnp{} articles and dominates HITS: TTXVN receives an authority of \NAuthTop{} and VietnamPlus a hub score of \NHubTop{}, while all other nodes share
 the rest. This is the known concentration of HITS on the densest part of a graph; PageRank, which normalises by out-strength and adds jumps, separates the other nodes better. VietnamPlus passes the
 text on, mainly to VTV (\NFlowVnpVtv{}) and VOV (\NFlowVnpVov{}), so state media form the backbone of the wire flow (Figure~\ref{fig:network}).
@@ -117,8 +119,8 @@ receives much text from other newspapers, e.g.\ \NFlowTiepZnews{} articles from 
 orders the nine outlets like PageRank ($\tau_b=\NTauPrest$): in so dense a network, indirect links change little.
 
 \paragraph{Credits} Of \NEdgesArt{} edges between articles only \NEdgesArtCred{} (\NEdgesArtCredShare{}) are credited to the source outlet, and the CDI of every outlet is at least \NCdiMin{}
-(Table~\ref{tab:outlets}). This does not prove missing credit in each case: many such edges connect two articles with a common source, which may well be named. It does show that the shared text
-network is almost invisible to a reader, or to a crawler that follows explicit references only.
+(Table~\ref{tab:outlets}). This is not proof of missing credit in each case, since many of these edges connect two articles with a common source that may well be named.
+It does mean that the network of shared text is almost invisible to a reader, or to a crawler that only follows explicit references.
 
 \begin{table}[!htb]
 \centering\small
@@ -126,7 +128,7 @@ network is almost invisible to a reader, or to a crawler that follows explicit r
 \tab{outlets}
 \end{table}
 
-\subsection{RQ3: communities and ownership}
+\subsection{Communities and ownership}
 
 Louvain finds \NLouvainK{} communities, \NLouvainSets{}. Kernighan--Lin splits into \NKlSets{}, and the best Girvan--Newman level is \NGnSets{} (Table~\ref{tab:comm}). The methods agree that
 VietnamPlus and VTV belong together, i.e.\ on a state-media core around the wire, and on a block of general newspapers with Dân Trí, Tuổi Trẻ, Thanh Niên and VietNamNet. The overlap
@@ -138,14 +140,14 @@ with ownership is partial (Louvain: NMI \NLouvainNmi{}, ARI \NLouvainAri{}): sta
 \tab{comm}
 \end{table}
 
-The structure is weak, however. A modularity of \NLouvainQ{} is far below the 0.3 often taken as a sign of clear communities~\citep{newman2004}, and the partition by ownership itself reaches only
+The structure is weak, however, and we would not read too much into it. A modularity of \NLouvainQ{} is far below the 0.3 often taken as a sign of clear communities~\citep{newman2004}, and the partition by ownership itself reaches only
 \NOwnerQ{}. With nine nodes that nearly all exchange text, the network is better described as one dense market with a wire core than as separate camps.
 
-\subsection{RQ4: how stories spread}
+\subsection{How stories spread}
 
 \paragraph{Size and shape} Sizes are heavy-tailed (Figure~\ref{fig:casc}a): the mean story has \NCascAllSize{} articles, \NCascTen{} have ten or more, and the largest cascade has \NCascMax{}. In \NCascSingle{} of the
 stories the cascade is a single article, i.e.\ outlets covered the event without detectable shared text. Cascades are shallow: the mean structural virality is \NViralityMean{} (maximum \NViralityMax{}), within
-the range of stars ($\nu<2$). Text mostly goes from one source to a few outlets directly and is rarely relayed over several steps.
+the range of stars ($\nu<2$). Text usually goes from one source directly to a few outlets and is rarely passed on over several steps.
 
 \begin{figure}[!htb]
 \centering

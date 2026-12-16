@@ -1,30 +1,74 @@
 \section{Introduction}\label{sec:intro}
 
-A reader who meets the same story in five newspapers within an hour cannot tell which newsroom reported it and which ones
-reused existing text. The question matters for media plurality (how many sources are really there?), for credit (who did the
-reporting?) and for tracing an error back to where it entered.
+Anyone who follows Vietnamese online news has had the experience of reading the same story several times in one morning.
+A decree from a ministry, a traffic accident in Hanoi or a football result appears on five or six front pages within an hour,
+often with whole paragraphs in common. Some of this repetition is expected. The national news agency TTXVN sells its reports
+for reuse, and government bodies publish statements so that newspapers will reprint them. Some of it comes from newsrooms taking
+text from one another. For a reader the difference is invisible: credit lines are short, often missing, and rarely say more than
+``\emph{theo} TTXVN'' (according to TTXVN). Yet the difference matters. It decides how many independent sources really stand behind a story, who did the
+reporting and deserves the credit, and where an error entered when a wrong figure turns up everywhere at once.
 
-Web pages cite each other with hyperlinks, and link analysis turns those links into measures of importance. News articles
-rarely link to their source, but they leave another trace: shared text. If article $B$ repeats passages of an earlier
-article $A$, the pair behaves like a hyperlink from $B$ to $A$. This report follows that idea from raw web pages to a ranked
-network of outlets (Figure~\ref{fig:pipeline}) and asks four questions.
+The obvious way to find the source of a story is to look at which outlet published it first. In practice this works poorly.
+The time shown on an article page may be the time of the first draft or of the last update, and a few minutes of difference between
+two outlets say little about who took text from whom. Two outlets can also publish within minutes of each other because they both
+received the same press release, in which case neither is the source of the other. And when two articles report the same match or the
+same court case, they share names, numbers and stock phrases even if nobody reused a single sentence. Similarity of content alone is
+therefore not enough either.
 
-\begin{description}[leftmargin=3.1em,style=sameline,font=\bfseries\color{teal}]
-\item[RQ1] Can shared text between two outlets be told apart from separate coverage of the same event?
-\item[RQ2] Do graph methods find the origin of a story better than ``published first'', above all when publish times are noisy?
-\item[RQ3] Which outlets form propagation communities, and do these follow ownership?
-\item[RQ4] How far and how fast do stories spread, and does it matter whether the origin is an outlet or an external source?
-\end{description}
+Our starting point comes from link analysis. On the web, pages point to each other with hyperlinks, and algorithms such as PageRank
+and HITS turn those links into measures of importance. News articles almost never link to their source, but they leave a different
+trace: the text itself. If article $B$ repeats passages of an earlier article $A$, the pair behaves much like a hyperlink from $B$ to $A$.
+Once such implicit links are recovered, the standard tools of the course can be applied to them, from ranking to community detection.
+The difficulty is that these links are not given; they have to be inferred, with some uncertainty, from about a billion possible
+article pairs.
+
+We built a complete pipeline for this purpose (Figure~\ref{fig:pipeline}). Over four weeks we crawled nine large Vietnamese news
+sites and collected \NArticles{} articles with usable text. Candidate pairs of articles that may share text are found with TF-IDF
+cosine similarity and with MinHash and locality-sensitive hashing over word shingles. A small probabilistic model then estimates, for
+every candidate pair, how likely it is that text actually propagated from one article to the other. Articles about the same event are
+grouped into stories, and each story is explained by a propagation tree, found as a maximum spanning arborescence, in which credited
+sources such as news agencies appear as nodes of their own. Finally, the trees of all stories are summed into a network of outlets,
+which we study with PageRank, HITS, prestige measures, community detection and cascade statistics.
+
+Several questions guide the work. The first concerns the links themselves: can a pair of articles that share text be told apart from
+two independent reports of the same event, and how much does a trained model gain over a single similarity score? The second
+concerns origins: does a graph-based method identify where a story started more reliably than simply taking the earliest article,
+especially when publish times are noisy? The remaining two look at the whole market. We ask which outlets act as sources of text and
+whether groups of outlets that exchange a lot of text correspond to their ownership, and we ask how far and how fast stories spread,
+and whether that depends on the kind of source a story starts from.
+
+The answers are mixed, and we report them as they are. Simple baselines turn out to be strong: cosine
+similarity ranks pairs almost as well as our model, and counting credits finds real origins as often as the trees do. The graph
+methods show their value mainly in the structure they recover and in their robustness to timestamp errors.
 
 \paragraph{Contributions}
-(i)~A polite, reproducible crawl of nine Vietnamese outlets over four weeks. (ii)~A two-factor edge model that separates
-``same story'' from ``shared text''. (iii)~Propagation trees that contain credited external sources as nodes and tolerate small
-errors in publish times. (iv)~An outlet-level study with the link-analysis and community methods of the course. (v)~An
-evaluation with labelled pairs and stories, strong simple baselines and a timestamp-noise experiment.
+On the technical side, the project contributes:
+\begin{itemize}
+\item a polite and resumable crawler for nine Vietnamese outlets, built on sitemaps and section listings with \code{robots.txt}
+checks and per-domain delays, together with text cleaning and credit extraction adapted to Vietnamese;
+\item candidate-pair search that combines TF-IDF cosine with two MinHash-LSH indexes, one tuned for recall at low similarity and one for
+precision when removing duplicates, and that uses the asymmetric containment measure to tell which text is the fuller one;
+\item a two-factor edge model, $\PP(\text{same story})\cdot\PP(\text{text reuse})$, trained with grouped cross-validation so that no
+labelled pair is scored by a model that has seen it;
+\item propagation trees built as maximum spanning arborescences, with credited external sources as nodes and a time tolerance that
+lets content and credits overrule small errors in publish times, solved with the Chu--Liu/Edmonds algorithm;
+\item a reproducible pipeline on a single SQLite database and an interactive dashboard for exploring stories, pairs and the outlet network.
+\end{itemize}
+On the analytical side, it provides:
+\begin{itemize}
+\item an evaluation on \NGoldPairs{} labelled pairs and \NGoldStories{} labelled stories, with stratified sampling, bootstrap intervals and a
+direct comparison against simple baselines;
+\item a timestamp-noise experiment on synthetic stories with known origins, which isolates the effect of the time tolerance;
+\item a link analysis of the outlet network, showing a wire backbone from TTXVN through VietnamPlus and how rarely shared text between
+outlets is credited;
+\item a comparison of detected communities with ownership, and a cascade analysis based on structural virality that contrasts stories
+starting at external sources with stories starting at an outlet.
+\end{itemize}
 
-\paragraph{Reading the edges}
-Throughout the report an edge $A\to B$ means \emph{text propagation}: text of $B$ also occurs in the earlier article $A$, either
-because it came from $A$ or because both used the same source. It is not a claim that one outlet copied another.
+The rest of the report follows the pipeline. Section~\ref{sec:related} places the work among earlier studies. Sections~\ref{sec:corpus}
+to~\ref{sec:casc} describe the crawl, the similarity measures, the edge model, the trees, the outlet network and the cascades.
+Section~\ref{sec:eval} explains how we evaluate them, Section~\ref{sec:results} presents the results, and Sections~\ref{sec:system}
+to~\ref{sec:conclusion} cover the system, a discussion of limitations and our conclusions.
 
 \begin{figure}[t]
 \centering

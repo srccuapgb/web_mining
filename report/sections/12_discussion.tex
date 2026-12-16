@@ -1,20 +1,25 @@
-\FloatBarrier
 \section{Discussion}\label{sec:discussion}
 
-\paragraph{What the methods add} The simple baselines are strong: cosine ranks pairs about as well as the trained model, and counting credits finds the gold origins as well as the trees do. The contribution of the graph methods lies elsewhere. They give a consistent explanation of the \emph{whole} story, with one parent per article, and this is what the
-outlet network and the cascades are built from. A clear gain in origin accuracy appears only on synthetic data and only under noise: with $\sigma=60$ minutes the tolerant
-tree keeps \NSynthTreeTolSixty{}, the next best method \NSynthTopCreditSixty{}. Real stories with known, reachable origins are needed to confirm it.
+\paragraph{What the methods add} The most striking result of the evaluation is how strong the simple baselines are. Cosine similarity
+ranks pairs about as well as the trained model, and counting credits finds the labelled origins as often as the trees do. We do not think
+this makes the graph methods pointless, but it changes what they are good for. Their real contribution is a consistent explanation of the
+\emph{whole} story, with one parent for every article, and this is what the outlet network and the cascade statistics are built on. A
+clear gain in origin accuracy appears only on synthetic data and only under noise: with $\sigma=60$ minutes the tolerant tree keeps
+\NSynthTreeTolSixty{}, while the next best method drops to \NSynthTopCreditSixty{}. Whether this gain carries over to real news can only be
+checked with more real stories whose origin is known and lies inside the graph.
 
-\paragraph{Limitations}
-\begin{itemize}
-\item \emph{Unobserved sources.} Most labelled origins are public bodies or companies and not nodes of the graph. Outlets that share a press release then appear linked to each other, so edges between articles overstate
-direct exchange. Nodes for ministries, authorities and companies would raise the ceiling of every method.
-\item \emph{Small gold set.} Only \NReach{} stories have a reachable origin, and the gold labels cannot separate the credit-aware methods. Agreement on \emph{derived} is low.
-\item \emph{Publish times.} The time on the page is what the site states, possibly after an update; first-share and all time-to-$k$ values inherit this.
-\item \emph{Coverage.} Nine outlets are not the whole market. Media outside the crawl are visible only when they are credited, and VOV was crawled in part.
-\item \emph{Hand-set weights.} The tree weights for the real corpus were set by judgement, as \NReach{} reachable origins are too few to fit six parameters.
-\end{itemize}
+\paragraph{Limitations} The largest limitation is that most sources are unobserved. The majority of the labelled origins are ministries,
+local authorities, hospitals or companies, none of which is a node of our graph. When several outlets reprint the same press release, they
+appear linked to each other, so the edges between articles overstate direct exchange between newsrooms. Adding nodes for such bodies,
+detected from the names in the text, would raise the ceiling of every method.
 
-\paragraph{Ethics} The crawl respected \code{robots.txt} and site-specific delays and collected public article pages only. The repository contains code and aggregated results but no article texts, whose
-rights remain with the publishers. An edge states that two texts share passages in a certain time order. It is not evidence that a newsroom copied without permission, and outlet-level numbers
-should not be read that way: agencies sell their text for reuse, and official releases are meant to be reprinted.
+The gold set is also small. Only \NReach{} stories have an origin that the graph can reach, which is not enough to separate the
+credit-aware methods, and the votes agree poorly on \emph{derived}. For the same reason the six tree weights for the real
+corpus were set by judgement rather than fitted. Publish times are another source of error: we use the time the site states, which may
+already reflect an update, and the first-share and all time-to-$k$ values inherit this. Finally, nine outlets are not the whole Vietnamese
+market. Media outside the crawl are visible only when someone credits them, and VOV could be crawled only in part because of its long crawl delay.
+
+\paragraph{Ethics} The crawl respected \code{robots.txt} and site-specific delays and collected public article pages only. The repository
+contains code and aggregated results but no article texts, whose rights remain with the publishers. An edge in our graphs states that two
+texts share passages in a certain time order; it is not evidence that a newsroom copied without permission, and the outlet-level numbers
+should not be read that way. Agencies sell their text precisely so that it will be reused, and official releases are meant to be reprinted.

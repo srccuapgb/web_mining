@@ -1,7 +1,7 @@
 \section{Finding shared text}\label{sec:similarity}
 
-Comparing all articles of different outlets would need about $10^9$ comparisons. We compute two complementary kinds of similarity
-for which the search is fast: TF-IDF cosine for the topic, and shingle overlap for the wording.
+Comparing every article with every article of another outlet would take about $10^9$ comparisons, far too many to check one by one.
+We therefore use two complementary kinds of similarity for which fast search methods exist: TF-IDF cosine for the topic, and shingle overlap for the wording.
 
 \subsection{TF-IDF and cosine similarity}
 Title and body form one document $d$. Terms $t$ are unigrams and bigrams of tokens that occur in at least two and at most half

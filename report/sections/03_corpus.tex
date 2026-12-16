@@ -1,5 +1,8 @@
 \section{Crawling and corpus}\label{sec:corpus}
 
+We collected the corpus with our own crawler. It had to cover nine sites over four weeks, keep reliable publish times, and stay
+polite enough that no site would notice an extra load.
+
 \subsection{Finding and fetching pages}
 The frontier is built from the sites' own indexes. Eight outlets publish XML sitemaps per day or month; for VnExpress we walk
 the dated category listings. The \code{lastmod} field only preselects URLs, because editors touch pages later: the publish time

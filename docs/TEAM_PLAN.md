@@ -8,8 +8,8 @@ Sản phẩm nộp: [report/Group10_Finalreport.pdf](../report/Group10_Finalrepo
 
 | Thành viên | Phần phụ trách | Trình bày / hỏi đáp |
 |---|---|---|
-| **Phạm Thị Ngọc Anh** | Edge model, thiết kế đánh giá, điều phối | Tổng quan, edge model (RQ1) |
-| **Trần Mai Dương** | Thu thập dữ liệu, xử lý văn bản, trích nguồn ghi, dữ liệu cơ quan chủ quản | Dữ liệu, độ tương đồng văn bản |
+| **Phạm Thị Ngọc Anh** | Thu thập dữ liệu, xử lý văn bản, trích nguồn ghi, dữ liệu cơ quan chủ quản | Tổng quan, edge model (RQ1) |
+| **Trần Mai Dương** | Edge model, thiết kế đánh giá, điều phối | Dữ liệu, độ tương đồng văn bản |
 | **Vũ Thuỳ Linh** | Cây lan truyền, link analysis, phát hiện cộng đồng | Cây lan truyền, PageRank/HITS, cộng đồng (RQ2, RQ3) |
 | **Phạm Gia Bảo** | Cascade, thí nghiệm nhiễu, dashboard, bản trình bày | Cascade, thí nghiệm nhiễu, demo (RQ4) |
 
